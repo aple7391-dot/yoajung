@@ -35,14 +35,15 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
 #app{position:absolute;inset:0;z-index:20;background:#FCE4EF;opacity:0;visibility:hidden;transform:scale(.15);border-radius:40px;overflow:hidden;
   transition:transform .42s var(--ease),opacity .25s var(--ease),visibility 0s .42s,background .25s}
 #app.open{opacity:1;visibility:visible;transform:none;transition:transform .42s var(--ease),opacity .2s var(--ease),visibility 0s,background .25s}
-#app iframe{position:absolute;left:0;top:54px;width:100%;height:calc(100% - 54px - 28px);border:0;opacity:0;transition:opacity .3s}
+/* 앱은 화면 전체를 채우고, 상태바(54)·홈 바(28) 자리는 사이트가 ?inset으로 받아 그 화면 배경을 이어서 칠함 */
+#app iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
 #app.ready iframe{opacity:1}
 .splash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
 .splash img{width:96px;height:96px;border-radius:22px}
 #app.ready .splash{opacity:0}
-#appStatus{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0 52px;font-size:17px;font-weight:600;color:#000}
+#appStatus{z-index:2;pointer-events:none;position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0 52px;font-size:17px;font-weight:600;color:#000}
 #appStatus .r{display:flex;gap:6px;align-items:center}
-#homeBar{position:absolute;left:50%;bottom:0;width:180px;height:28px;margin-left:-90px;display:flex;align-items:center;justify-content:center}
+#homeBar{z-index:2;position:absolute;left:50%;bottom:0;width:180px;height:28px;margin-left:-90px;display:flex;align-items:center;justify-content:center}
 #homeBar i{width:134px;height:5px;border-radius:3px;background:#000}
 #app.dark #appStatus{color:#fff}
 #app.dark #homeBar i{background:#fff}
@@ -91,7 +92,7 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
     if (app.classList.contains('open')) return;
     opener = btn; originAt(btn);
     if (!frame) {   // 처음 한 번만 불러오고, 홈에 갔다 와도 하던 화면 그대로
-      frame = document.createElement('iframe'); frame.title = '요아정'; frame.src = './';
+      frame = document.createElement('iframe'); frame.title = '요아정'; frame.src = './?inset=54,28';
       frame.addEventListener('load', function () { setTimeout(function () { app.classList.add('ready'); }, 200); });
       app.appendChild(frame);
     }
@@ -108,13 +109,12 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
   document.getElementById('homeBar').addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-  // 상태바·홈 바 자리를 앱 화면 가장자리 색에 맞춤 (결제 완료 화면은 진분홍이라 흰 글자)
+  // 결제 완료 화면처럼 진분홍일 때는 상태바 글자·홈 바를 흰색으로
   setInterval(function () {
     if (!frame || !app.classList.contains('open')) return;
     var bg = '';
     try { bg = frame.contentDocument.body.style.background; } catch (e) {}
     if (!bg) return;
-    app.style.background = bg;
     app.classList.toggle('dark', /229,\s*0,\s*122|e5007a/i.test(bg));
   }, 300);
 })();
