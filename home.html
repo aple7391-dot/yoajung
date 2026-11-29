@@ -7,284 +7,116 @@
 <title>홈 화면 데모</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <style>
-@font-face{font-family:"Pretendard Variable";src:url("assets/dde97d7c9cc6dfbb59ec7d4a3bb52826.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{
-  --ink:#1C1C1E; --ink-2:#6C6C70; --line:rgba(60,60,67,.14);
-  --wall:#E7E4EA; --store:#0A7CFF; --brand:#E5007A; --brand-soft:#FCE4EF;
-  --ease:cubic-bezier(.2,.8,.2,1);
-}
+/* 홈 화면·폰 목업은 Figma '요아정' 파일 Section 1(iPhone 14 & 15 Pro - 4)에서 내보낸 그림.
+   그 위에 요아정 아이콘 두 개(Notes 옆, 독 네 번째)만 올려서 누르면 앱이 열림 */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:#D9D6D2;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-button:focus-visible{outline:3px solid var(--store);outline-offset:3px;border-radius:14px}
+body{background:#F2F0EE;overflow:hidden;font-family:-apple-system,"SF Pro Text","Pretendard Variable",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inherit}
 
-/* 폰 프레임: 데스크톱에선 393×852 기기 모양, 실제 폰에선 화면 전체 */
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#phone{position:relative;flex:none;width:393px;height:852px;border-radius:56px;background:var(--wall);overflow:hidden;
-  box-shadow:0 0 0 11px #111,0 0 0 12px #3A3A3C,0 30px 60px rgba(0,0,0,.25);transform-origin:center}
-.device #phone{width:100%;height:100%;border-radius:0;box-shadow:none;transform:none!important}
-#island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:60}
-.device #island,.device #status{display:none}
+/* 기기 전체(베젤 포함) 473×932, 화면은 그 안 (40,40)에서 393×852 */
+#device{position:relative;flex:none;width:473px;height:932px;transform-origin:center}
+#screen{position:absolute;left:40px;top:40px;width:393px;height:852px;border-radius:40px;overflow:hidden;background:#903636 url(demo/home-screen.webp) 0 0/393px 852px no-repeat}
+#frame{position:absolute;inset:0;width:473px;height:932px;pointer-events:none;z-index:30}
 
-#status{position:absolute;left:0;right:0;top:0;height:54px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 50px;
-  font-size:16px;font-weight:600;letter-spacing:-.2px;pointer-events:none;transition:background .25s}
-#status .r{display:flex;gap:6px;align-items:center}
+/* 요아정 아이콘: Figma App Icon과 같은 60×60, 모서리 14, 이름 12px Medium 흰색 + 그림자 */
+.yj{position:absolute;width:60px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff}
+.yj img{display:block;width:60px;height:60px;border-radius:14px;transition:transform .15s,filter .15s}
+.yj:active img{transform:scale(.9);filter:brightness(.85)}
+.yj span{font-size:12px;font-weight:500;line-height:14px;text-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap}
+.yj:focus-visible{outline:none}
+.yj:focus-visible img{box-shadow:0 0 0 3px #fff,0 0 0 5px #0A7CFF}
+#iconGrid{left:200px;top:294px}
+#iconDock{left:302.4px;top:746px}
 
-/* 홈 화면 */
-#home{position:absolute;inset:0;padding-top:70px;transition:transform .42s var(--ease),filter .42s var(--ease)}
-.device #home{padding-top:calc(env(safe-area-inset-top) + 16px)}
-#home.behind{transform:scale(.94);filter:blur(2px) brightness(.92)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:22px;padding:0 20px}
-.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:500;letter-spacing:-.2px}
-.ico{position:relative;width:62px;height:62px;border-radius:15px;display:flex;align-items:center;justify-content:center;overflow:hidden;
-  box-shadow:0 1px 2px rgba(0,0,0,.08);transition:transform .15s}
-.app:active .ico{transform:scale(.92)}
-.ico svg{width:34px;height:34px}
-.ico img{width:100%;height:100%;display:block}
-.cal{background:#fff;flex-direction:column;gap:0}
-.cal b{font-size:10px;font-weight:600;color:#E5484D;margin-top:2px}
-.cal span{font-size:30px;font-weight:300;line-height:32px;letter-spacing:-1px}
-.lbl{max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* 받는 중 표시 */
-.ico .dim{position:absolute;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;transition:opacity .3s}
-.ico .dim svg{width:30px;height:30px}
-#newApp{opacity:0;transform:scale(.6);transition:opacity .3s,transform .4s var(--ease)}
-#newApp.on{opacity:1;transform:none}
-
-.dots{position:absolute;left:0;right:0;bottom:122px;display:flex;justify-content:center;gap:8px}
-.dots i{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.18)}
-.dots i:first-child{background:rgba(0,0,0,.55)}
-.dock{position:absolute;left:12px;right:12px;bottom:14px;height:92px;border-radius:34px;background:rgba(255,255,255,.5);
-  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;justify-items:center}
-.device .dock{bottom:calc(env(safe-area-inset-bottom) + 6px)}
-.device .dots{bottom:calc(env(safe-area-inset-bottom) + 114px)}
-
-/* 스토어·앱 화면: 누른 아이콘 자리에서 커지며 열림 */
-.layer{position:absolute;inset:0;z-index:20;opacity:0;visibility:hidden;transform:scale(.2);transition:transform .42s var(--ease),opacity .3s var(--ease),visibility 0s .42s}
-.layer.open{opacity:1;visibility:visible;transform:none;transition:transform .42s var(--ease),opacity .3s var(--ease),visibility 0s}
-#store{background:#fff;overflow-y:auto;padding:56px 0 40px}
-.device #store{padding-top:calc(env(safe-area-inset-top) + 4px)}
-.st-top{display:flex;justify-content:space-between;align-items:center;padding:0 12px 10px}
-.st-top h1{margin:0;font-size:16px;font-weight:600}
-.back{display:flex;align-items:center;gap:2px;color:var(--store);font-size:16px;font-weight:500;height:44px;padding:0 8px}
-.back svg{width:20px;height:20px}
-.hero{display:flex;gap:16px;padding:6px 20px 20px;border-bottom:1px solid var(--line)}
-.hero .big{width:112px;height:112px;border-radius:26px;overflow:hidden;flex:none;box-shadow:0 0 0 1px var(--line)}
-.hero .big img{width:100%;height:100%;display:block}
-.hero .meta{display:flex;flex-direction:column;min-width:0}
-.hero h2{margin:2px 0 4px;font-size:21px;line-height:26px;font-weight:600;letter-spacing:-.4px}
-.hero p{margin:0;font-size:14px;line-height:19px;color:var(--ink-2);word-break:keep-all}
-.hero h2,.desc,.note{word-break:keep-all}
-.get{margin-top:auto;align-self:flex-start;min-width:76px;height:32px;padding:0 18px;border-radius:16px;background:var(--store);color:#fff;
-  font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center}
-.get.loading{background:none;padding:0;min-width:32px}
-.get.loading svg{width:30px;height:30px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;border-bottom:1px solid var(--line);margin:0 20px}
-.facts div{text-align:center;padding:0 6px;border-left:1px solid var(--line)}
-.facts div:first-child{border-left:0}
-.facts small{display:block;font-size:11px;color:var(--ink-2);margin-bottom:4px}
-.facts strong{display:block;height:22px;font-size:18px;line-height:22px;font-weight:600;letter-spacing:-.3px}
-.facts span{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}
-.sec{padding:20px 20px 0}
-.sec h3{margin:0 0 12px;font-size:20px;font-weight:600;letter-spacing:-.4px}
-.shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 4px;margin:0 -20px;scrollbar-width:none}
-.shots::-webkit-scrollbar{display:none}
-.shots img{flex:none;width:196px;height:357px;border-radius:20px;border:1px solid var(--line);scroll-snap-align:start;scroll-margin-left:20px;object-fit:cover}
-.desc{font-size:15px;line-height:23px;margin:0}
-.note{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#F2F2F7;font-size:13px;line-height:19px;color:var(--ink-2)}
-
-/* 앱 실행 */
-#app{background:var(--brand-soft)}
-/* 위는 상태바, 아래는 홈 바 자리(28px)를 비워 앱 화면이 겹치지 않게. 빈 자리는 앱 가장자리 색 */
-#app{transition:transform .42s var(--ease),opacity .3s var(--ease),visibility 0s .42s,background .25s}
-#app iframe{position:absolute;left:0;top:54px;width:100%;height:calc(100% - 54px - 28px);border:0;opacity:0;transition:opacity .35s}
-.device #app iframe{top:env(safe-area-inset-top);height:calc(100% - env(safe-area-inset-top) - max(28px, env(safe-area-inset-bottom)))}
-.device #homeBar{height:max(28px, env(safe-area-inset-bottom))}
+/* 앱: 누른 아이콘 자리에서 커지며 열리고, 홈 바를 누르면 그 자리로 돌아감 */
+#app{position:absolute;inset:0;z-index:20;background:#FCE4EF;opacity:0;visibility:hidden;transform:scale(.15);border-radius:40px;overflow:hidden;
+  transition:transform .42s var(--ease),opacity .25s var(--ease),visibility 0s .42s,background .25s}
+#app.open{opacity:1;visibility:visible;transform:none;transition:transform .42s var(--ease),opacity .2s var(--ease),visibility 0s,background .25s}
+#app iframe{position:absolute;left:0;top:54px;width:100%;height:calc(100% - 54px - 28px);border:0;opacity:0;transition:opacity .3s}
 #app.ready iframe{opacity:1}
-.splash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
+.splash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .3s}
 .splash img{width:96px;height:96px;border-radius:22px}
-#app.ready .splash{opacity:0;pointer-events:none}
-#homeBar{position:absolute;left:50%;bottom:0;width:180px;height:24px;margin-left:-90px;z-index:70;display:none;align-items:center;justify-content:center}
-#homeBar i{width:134px;height:5px;border-radius:3px;background:rgba(0,0,0,.7)}
-.inapp #homeBar,.instore #homeBar{display:flex}
+#app.ready .splash{opacity:0}
+#appStatus{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0 52px;font-size:17px;font-weight:600;color:#000}
+#appStatus .r{display:flex;gap:6px;align-items:center}
+#homeBar{position:absolute;left:50%;bottom:0;width:180px;height:28px;margin-left:-90px;display:flex;align-items:center;justify-content:center}
+#homeBar i{width:134px;height:5px;border-radius:3px;background:#000}
+#app.dark #appStatus{color:#fff}
+#app.dark #homeBar i{background:#fff}
 
-@media (prefers-reduced-motion: reduce){#home,.layer,.layer.open,#newApp,.splash,#app iframe{transition:none}}
+@media (prefers-reduced-motion: reduce){#app,#app.open,.splash,#app iframe,.yj img{transition:none}}
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="phone">
-    <div id="island" aria-hidden="true"></div>
-    <div id="status" aria-hidden="true">
-      <span id="clock">9:41</span>
-      <span class="r">
-        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
-        <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg>
-      </span>
+  <div id="device">
+    <div id="screen">
+      <button class="yj" id="iconGrid" type="button" aria-label="요아정 열기"><img src="apple-touch-icon.png" alt=""><span aria-hidden="true">요아정</span></button>
+      <button class="yj" id="iconDock" type="button" aria-label="요아정 열기"><img src="apple-touch-icon.png" alt=""></button>
+
+      <section id="app" aria-label="요아정" inert>
+        <div class="splash" aria-hidden="true"><img src="apple-touch-icon.png" alt=""></div>
+        <div id="appStatus" aria-hidden="true">
+          <span>9:41</span>
+          <span class="r">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.6c2.2 0 4.2.9 5.7 2.3l1.1-1.1A9.6 9.6 0 0 0 8 1 9.6 9.6 0 0 0 1.2 3.8l1.1 1.1A8 8 0 0 1 8 2.6zm0 3.2c1.3 0 2.5.5 3.4 1.4l1.1-1.1A6.4 6.4 0 0 0 8 4.2 6.4 6.4 0 0 0 3.5 6.1l1.1 1.1c.9-.9 2.1-1.4 3.4-1.4zm0 3.2c.5 0 .9.2 1.2.5L8 10.7 6.8 9.5c.3-.3.7-.5 1.2-.5z"/></svg>
+            <svg width="27" height="12" viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".35"/><rect x="2" y="2" width="20" height="8" rx="2" fill="currentColor"/><rect x="25" y="4" width="1.5" height="4" rx=".7" fill="currentColor" opacity=".4"/></svg>
+          </span>
+        </div>
+        <button id="homeBar" type="button" aria-label="홈 화면으로"><i></i></button>
+      </section>
     </div>
-
-    <main id="home" aria-label="홈 화면">
-      <div class="grid">
-        <button class="app" type="button"><span class="ico cal" aria-hidden="true"><b id="calDay">일요일</b><span id="calDate">29</span></span><span class="lbl">캘린더</span></button>
-        <button class="app" type="button"><span class="ico" style="background:#FFF4D6"><svg viewBox="0 0 34 34" fill="none" stroke="#B57A00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="23" cy="11" r="3.5"/><path d="M4 27l9-11 6 7 4-4 7 8z"/></svg></span><span class="lbl">사진</span></button>
-        <button class="app" type="button"><span class="ico" style="background:#8E8E93"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h6l2.5-3.5h7L23 11h6v15H5z"/><circle cx="17" cy="18" r="4.5"/></svg></span><span class="lbl">카메라</span></button>
-        <button class="app" type="button"><span class="ico" style="background:#3B82D9"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="13" r="5"/><path d="M13 3.5v2M3.5 13h2M6.3 6.3l1.4 1.4M19.7 6.3l-1.4 1.4"/><path d="M12 28h13a5 5 0 0 0 0-10 7 7 0 0 0-12.6 2.4A4 4 0 0 0 12 28z" fill="#3B82D9"/></svg></span><span class="lbl">날씨</span></button>
-        <button class="app" type="button"><span class="ico" style="background:#1C1C1E"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="17" cy="17" r="12"/><path d="M17 17V10M17 17l5 3"/></svg></span><span class="lbl">시계</span></button>
-        <button class="app" type="button"><span class="ico" style="background:#FFD54A"><svg viewBox="0 0 34 34" fill="none" stroke="#7A5A00" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 11h18M8 17h18M8 23h11"/></svg></span><span class="lbl">메모</span></button>
-        <button class="app" type="button"><span class="ico" style="background:#3E9C5B"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M17 29s9-8.5 9-15a9 9 0 0 0-18 0c0 6.5 9 15 9 15z"/><circle cx="17" cy="14" r="3"/></svg></span><span class="lbl">지도</span></button>
-        <button class="app" type="button" id="storeIcon" aria-label="스토어"><span class="ico" style="background:var(--store)"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 12h20l-1.6 15H8.6z"/><path d="M12.5 12V10a4.5 4.5 0 0 1 9 0v2"/></svg></span><span class="lbl">스토어</span></button>
-        <button class="app" type="button"><span class="ico" style="background:#8E8E93"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><circle cx="17" cy="17" r="4"/><path d="M17 5v4M17 25v4M5 17h4M25 17h4M8.5 8.5l2.8 2.8M22.7 22.7l2.8 2.8M8.5 25.5l2.8-2.8M22.7 11.3l2.8-2.8" stroke-linecap="round"/></svg></span><span class="lbl">설정</span></button>
-        <button class="app" type="button"><span class="ico" style="background:#2C2C2E"><svg viewBox="0 0 34 34" fill="none" stroke="#FF9F0A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 11h6M12 8v6M19 11h6M9 23l6-6M15 23l-6-6M19 20h6M19 25h6"/></svg></span><span class="lbl">계산기</span></button>
-        <button class="app" type="button" id="newApp" aria-label="아이스크림, 받는 중" hidden><span class="ico"><img src="apple-touch-icon.png" alt=""><span class="dim" id="newDim"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3"/><circle id="newRing" cx="15" cy="15" r="12" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="75.4" stroke-dashoffset="75.4" transform="rotate(-90 15 15)"/></svg></span></span><span class="lbl" id="newLbl" aria-hidden="true">받는 중…</span></button>
-      </div>
-      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="dock">
-        <button class="app" type="button" aria-label="전화"><span class="ico" style="background:#2FB350"><svg viewBox="0 0 34 34" fill="#fff" aria-hidden="true"><path d="M11.6 6.5l3 5.2-2.3 2.3a14 14 0 0 0 7.7 7.7l2.3-2.3 5.2 3-1.5 4.4C17 27 7 17 7.2 8z"/></svg></span></button>
-        <button class="app" type="button" aria-label="메시지"><span class="ico" style="background:#2FB350"><svg viewBox="0 0 34 34" fill="#fff" aria-hidden="true"><path d="M17 7c-6.6 0-12 4.3-12 9.6 0 3 1.8 5.8 4.6 7.5L8.5 28l5-2.6c1.1.2 2.3.4 3.5.4 6.6 0 12-4.3 12-9.6S23.6 7 17 7z"/></svg></span></button>
-        <button class="app" type="button" aria-label="브라우저"><span class="ico" style="background:#fff"><svg viewBox="0 0 34 34" fill="none" stroke="#0A7CFF" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="17" r="12"/><path d="M21.5 12.5l-3 6-6 3 3-6z" fill="#0A7CFF"/></svg></span></button>
-        <button class="app" type="button" aria-label="음악"><span class="ico" style="background:#F2385A"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M13 24V9l12-2.5V21"/><circle cx="10.5" cy="24" r="3" fill="#fff"/><circle cx="22.5" cy="21" r="3" fill="#fff"/></svg></span></button>
-      </div>
-    </main>
-
-    <section id="store" class="layer" aria-label="스토어">
-      <div class="st-top">
-        <button class="back" type="button" id="storeBack"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg>홈</button>
-        <h1>앱</h1>
-        <span style="width:60px" aria-hidden="true"></span>
-      </div>
-      <div class="hero">
-        <div class="big"><img src="apple-touch-icon.png" alt=""></div>
-        <div class="meta">
-          <h2>요거트 아이스크림 만들기</h2>
-          <p>나만의 아이스크림 레시피를 만들어보세요</p>
-          <button class="get" type="button" id="getBtn">받기</button>
-        </div>
-      </div>
-      <div class="facts">
-        <div><small>연령</small><strong>4+</strong><span>전체 이용가</span></div>
-        <div><small>카테고리</small><strong><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 10l4.5 9.5 4.5-9.5"/><path d="M5.5 10a5.5 5.5 0 0 1 11 0z"/></svg></strong><span>음식 및 음료</span></div>
-        <div><small>언어</small><strong>KO</strong><span>한국어</span></div>
-      </div>
-      <div class="sec">
-        <h3>미리 보기</h3>
-        <div class="shots" tabindex="0" role="group" aria-label="앱 화면 미리 보기">
-          <img src="demo/1-intro.jpg" alt="시작 화면">
-          <img src="demo/2-step3.jpg" alt="토핑을 올리는 화면">
-          <img src="demo/2-step4.jpg" alt="시럽을 뿌리는 화면" loading="lazy">
-          <img src="demo/3-receipt.jpg" alt="주문 완료 영수증 화면" loading="lazy">
-        </div>
-      </div>
-      <div class="sec">
-        <p class="desc">쉘을 붓고, 토핑을 올리고, 시럽을 뿌려 나만의 요거트 아이스크림을 만들어요. 다 만든 레시피는 이미지로 저장하거나 친구에게 링크로 보낼 수 있어요.</p>
-        <p class="note">실제 매장과 관계없는 비공식 가상 주문 체험이에요. 결제는 일어나지 않아요.</p>
-      </div>
-    </section>
-
-    <section id="app" class="layer" aria-label="요거트 아이스크림 만들기">
-      <div class="splash" aria-hidden="true"><img src="apple-touch-icon.png" alt=""></div>
-    </section>
-    <button id="homeBar" type="button" aria-label="홈 화면으로"><i></i></button>
+    <img id="frame" src="demo/phone-frame.webp" alt="" aria-hidden="true">
   </div>
 </div>
 <script>
 (function () {
-  var phone = document.getElementById('phone'), home = document.getElementById('home'), store = document.getElementById('store'), app = document.getElementById('app');
-  var storeIcon = document.getElementById('storeIcon'), newApp = document.getElementById('newApp'), getBtn = document.getElementById('getBtn');
-  var statusEl = document.getElementById('status'), bar = document.getElementById('homeBar');
-  var state = 'home', installed = 0;   // 0 아직, 1 받는 중, 2 설치됨
-  var device = window.matchMedia('(max-width: 500px)').matches && ('ontouchstart' in window);
-  if (device) document.documentElement.classList.add('device');
+  var device = document.getElementById('device'), screen = document.getElementById('screen'), app = document.getElementById('app');
+  var icons = [document.getElementById('iconGrid'), document.getElementById('iconDock')];
+  var opener = null, frame = null;
 
-  // 데스크톱: 창 높이에 맞춰 폰 크기 조정
-  function fit() { if (device) return; var k = Math.min(1, (window.innerHeight - 48) / 876, (window.innerWidth - 32) / 417); phone.style.transform = 'scale(' + k + ')'; }
+  // 창 크기에 맞춰 기기 전체를 줄임 (폰에서 열어도 목업째 보임)
+  function fit() { var k = Math.min(1, (window.innerHeight - 32) / 932, (window.innerWidth - 16) / 473); device.style.transform = 'scale(' + k + ')'; }
   window.addEventListener('resize', fit); fit();
 
-  // 시계·캘린더는 지금 시각
-  var DAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-  function tick() {
-    var d = new Date();
-    document.getElementById('clock').textContent = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0');
-    document.getElementById('calDay').textContent = DAYS[d.getDay()];
-    document.getElementById('calDate').textContent = d.getDate();
+  function originAt(btn) {
+    var img = btn.querySelector('img');
+    app.style.transformOrigin = (img.offsetParent.offsetLeft + img.offsetLeft + 30) + 'px ' + (btn.offsetTop + 30) + 'px';
   }
-  tick(); setInterval(tick, 15000);
-
-  // 누른 아이콘 자리에서 열리고, 닫을 때 그 자리로 돌아감
-  function originFrom(el, layer) {
-    var p = phone.getBoundingClientRect(), r = el.querySelector('.ico').getBoundingClientRect(), k = p.width / phone.offsetWidth;
-    layer.style.transformOrigin = ((r.left + r.width / 2 - p.left) / k) + 'px ' + ((r.top + r.height / 2 - p.top) / k) + 'px';
-  }
-  function setInert(el, on) { if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert'); }
-  setInert(store, true); setInert(app, true);
-  function show(layer, from) { originFrom(from, layer); layer.classList.add('open'); setInert(layer, false); home.classList.add('behind'); setInert(home, true); }
-  function hide(layer) { layer.classList.remove('open'); setInert(layer, true); }
-
-  function goHome() {
-    if (state === 'home') return;
-    if (state === 'store') { originFrom(storeIcon, store); hide(store); }
-    if (state === 'app') { originFrom(newApp, app); hide(app); }
-    phone.classList.remove('inapp', 'instore');
-    home.classList.remove('behind'); setInert(home, false);
-    statusEl.style.background = ''; statusEl.style.color = ''; bar.firstChild.style.background = '';
-    var back = state === 'app' ? newApp : storeIcon; state = 'home';
-    back.focus({ preventScroll: true });
-  }
-
-  function openStore() {
-    if (state !== 'home') return;
-    state = 'store'; store.scrollTop = 0; show(store, storeIcon); phone.classList.add('instore');
-    statusEl.style.background = '#fff';
-    setTimeout(function () { getBtn.focus({ preventScroll: true }); }, 420);
-  }
-
-  // 받기 → 진행 원 → 열기 (홈 화면에도 아이콘이 받는 중으로 생김)
-  var RING = '<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#E5E5EA" stroke-width="3"/><circle class="pr" cx="15" cy="15" r="12" fill="none" stroke="#0A7CFF" stroke-width="3" stroke-dasharray="75.4" stroke-dashoffset="75.4" transform="rotate(-90 15 15)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="#0A7CFF"/></svg>';
-  function install() {
-    installed = 1; getBtn.classList.add('loading'); getBtn.innerHTML = RING; getBtn.setAttribute('aria-label', '받는 중');
-    newApp.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { newApp.classList.add('on'); }); });
-    var pr = getBtn.querySelector('.pr'), ring = document.getElementById('newRing'), t0 = performance.now(), D = 1600;
-    (function step(t) {
-      var k = Math.min(1, Math.max(0, (t - t0) / D)), e = 1 - Math.pow(1 - k, 2), off = 75.4 * (1 - e);
-      pr.setAttribute('stroke-dashoffset', off); ring.setAttribute('stroke-dashoffset', off);
-      if (k < 1) return requestAnimationFrame(step);
-      installed = 2; getBtn.classList.remove('loading'); getBtn.textContent = '열기'; getBtn.removeAttribute('aria-label');
-      document.getElementById('newDim').style.opacity = '0';
-      document.getElementById('newLbl').textContent = '아이스크림'; newApp.setAttribute('aria-label', '아이스크림');
-    })(t0);
-  }
-
-  // 앱 실행: 처음 한 번만 사이트를 불러오고, 홈에 갔다 와도 하던 화면 그대로(실제 앱처럼)
-  var frame = null;
-  function openApp() {
-    if (state === 'app' || installed !== 2) return;
-    if (state === 'store') { hide(store); phone.classList.remove('instore'); }
-    state = 'app';
-    if (!frame) {
-      frame = document.createElement('iframe'); frame.title = '요거트 아이스크림 만들기'; frame.src = './';
-      frame.addEventListener('load', function () { setTimeout(function () { app.classList.add('ready'); }, 250); });
+  function open(btn) {
+    if (app.classList.contains('open')) return;
+    opener = btn; originAt(btn);
+    if (!frame) {   // 처음 한 번만 불러오고, 홈에 갔다 와도 하던 화면 그대로
+      frame = document.createElement('iframe'); frame.title = '요아정'; frame.src = './';
+      frame.addEventListener('load', function () { setTimeout(function () { app.classList.add('ready'); }, 200); });
       app.appendChild(frame);
     }
-    show(app, newApp); phone.classList.add('inapp'); syncStatus();
+    app.classList.add('open'); app.removeAttribute('inert');
+    icons.forEach(function (b) { b.setAttribute('tabindex', '-1'); });
   }
-  // 상태바 색을 앱 화면 가장자리 색에 맞춤 (결제 완료 화면은 진분홍이라 글자를 흰색으로)
-  function syncStatus() {
-    if (state !== 'app') return;
-    var bg = '#FCE4EF';
-    try { bg = (frame && frame.contentDocument && frame.contentDocument.body.style.background) || bg; } catch (e) {}
-    var dark = /229,\s*0,\s*122|e5007a/i.test(bg);
-    statusEl.style.background = bg; statusEl.style.color = dark ? '#fff' : ''; app.style.background = bg;
-    bar.firstChild.style.background = dark ? 'rgba(255,255,255,.85)' : '';
+  function close() {
+    if (!app.classList.contains('open')) return;
+    originAt(opener); app.classList.remove('open'); app.setAttribute('inert', '');
+    icons.forEach(function (b) { b.removeAttribute('tabindex'); });
+    opener.focus({ preventScroll: true });
   }
-  setInterval(syncStatus, 300);
+  icons.forEach(function (b) { b.addEventListener('click', function () { open(b); }); });
+  document.getElementById('homeBar').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-  storeIcon.addEventListener('click', openStore);
-  document.getElementById('storeBack').addEventListener('click', goHome);
-  getBtn.addEventListener('click', function () { if (installed === 0) install(); else if (installed === 2) openApp(); });
-  newApp.addEventListener('click', openApp);
-  bar.addEventListener('click', goHome);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') goHome(); });
+  // 상태바·홈 바 자리를 앱 화면 가장자리 색에 맞춤 (결제 완료 화면은 진분홍이라 흰 글자)
+  setInterval(function () {
+    if (!frame || !app.classList.contains('open')) return;
+    var bg = '';
+    try { bg = frame.contentDocument.body.style.background; } catch (e) {}
+    if (!bg) return;
+    app.style.background = bg;
+    app.classList.toggle('dark', /229,\s*0,\s*122|e5007a/i.test(bg));
+  }, 300);
 })();
 </script>
 </body>
