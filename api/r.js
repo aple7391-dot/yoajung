@@ -21,13 +21,16 @@ module.exports = async (req, res) => {
   const fromElsewhere = referer && !/^https?:\/\/(www\.)?yoajung-ten\.vercel\.app/i.test(referer);
   const target = '/?r=' + code + (fromElsewhere ? '&ref=' + encodeURIComponent(referer.slice(0, 300)) : '');
   const og = image || SITE + '/og.png';
+  // 미리보기 제목 = 결과 이름, 설명 = 고정 한 줄
+  let title = TITLE, desc = DESC;
+  try { const d = JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')); if (d.nm) { title = String(d.nm).slice(0, 8).replace(/[<>"&]/g, ''); desc = '내가 만든 아이스크림 레시피 조합은 이거야'; } } catch (e) {}
   const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>' + TITLE + '</title>' +
-    '<meta name="description" content="' + DESC + '">' +
+    '<title>' + title + '</title>' +
+    '<meta name="description" content="' + desc + '">' +
     '<meta property="og:type" content="website">' +
-    '<meta property="og:title" content="' + TITLE + '">' +
-    '<meta property="og:description" content="' + DESC + '">' +
+    '<meta property="og:title" content="' + title + '">' +
+    '<meta property="og:description" content="' + desc + '">' +
     '<meta property="og:url" content="' + SITE + '/r/' + code + '">' +
     '<meta property="og:image" content="' + og + '">' +
     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' +

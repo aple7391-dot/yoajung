@@ -634,9 +634,9 @@ var TASTE_SYRUP = { choco: [1, 0, 0, 1], condensed: [2, 0, 0, 0], caramel: [2, 0
 var TASTE_AXES = [['단맛', '#E8A10C', '#FFF5DD'], ['새콤함', '#EC2F7B', '#FFE8F1'], ['바삭함', '#B8742A', '#FBF0E3'], ['꾸덕함', '#6B3A2A', '#F4ECE9']];
 var TASTE_WORD = ['거의 없게', '은은하게', '살짝', '적당히', '진하게', '가득'];
 // 높은 두 맛 조합 → 이름(8자 이내) · 한 줄 설명(24자 이내)
-var TASTE_NAME = {
-  '01': ['딸기 소다', '달콤하게 시작해서 새콤하게 끝나요'], '02': ['카라멜 팝콘', '달콤한데 씹을수록 바삭해요'], '03': ['초코 퍼지', '진하고 달콤하게, 한 입 가득'],
-  '12': ['레몬 크런치', '첫 입은 상큼하게, 끝은 오독오독'], '13': ['베리 치즈케이크', '상큼한 과일에 꾸덕한 한 스푼'], '23': ['브라우니 쿠키', '바삭하게 깨물면 꾸덕하게 녹아요']
+var TASTE_NAME = {   // 맛 이름만 쓰고, 조합에 없는 재료 이름(소다·레몬 등)은 쓰지 않음
+  '01': ['새콤달콤', '달콤하게 시작해서 새콤하게 끝나요'], '02': ['달콤바삭', '달콤한데 씹을수록 바삭해요'], '03': ['달콤꾸덕', '진하고 달콤하게, 한 입 가득'],
+  '12': ['상큼바삭', '첫 입은 상큼하게, 끝은 오독오독'], '13': ['상큼꾸덕', '상큼한 과일에 꾸덕한 한 스푼'], '23': ['바삭꾸덕', '바삭하게 깨물면 꾸덕하게 녹아요']
 };
 function tasteOf(s) {
   var sum = [0, 0, 0, 0], add = function (w) { if (w) for (var k = 0; k < 4; k++) sum[k] += w[k]; };
@@ -645,7 +645,9 @@ function tasteOf(s) {
   var lv = sum.map(function (v) { return v ? Math.max(1, Math.min(5, Math.round(v / max * 5))) : 0; });
   var order = [0, 1, 2, 3].sort(function (a, b) { return (sum[b] - sum[a]) || (a - b); });
   var key = [order[0], order[1]].sort().join('');
-  return { sum: sum, lv: lv, top: order.slice(0, 2), name: TASTE_NAME[key][0], desc: TASTE_NAME[key][1] };
+  var lead = (s.pieces || []).map(function (id) { return TOPPINGS[id] && TOPPINGS[id].name; }).filter(function (n) { return n && n.length <= 3; })[0];
+  var nm = lead ? lead + ' ' + TASTE_NAME[key][0] : TASTE_NAME[key][0] + ' 한 컵';
+  return { sum: sum, lv: lv, top: order.slice(0, 2), name: nm.slice(0, 8), desc: TASTE_NAME[key][1] };
 }
 // 잘 어울려요: 지금 없는 토핑 중 높은 두 맛에 가장 잘 맞는 2~4개
 function tasteRecs(s, top) {
@@ -1464,7 +1466,7 @@ window.yjShareApp = function () {
 // 레시피 → 링크 (?r=)
 function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
-function recipeCode(r) { var d = { z: r.size, s: r.shell, p: r.pieces, y: r.syrup }; if (r.n) d.n = r.n; if (comp && comp.state.rName) d.nm = String(comp.state.rName).slice(0, 8); if (comp && comp.state.rDesc) d.ds = String(comp.state.rDesc).slice(0, 24); return b64u(JSON.stringify(d)); }
+function recipeCode(r) { var d = { z: r.size, s: r.shell, p: r.pieces, y: r.syrup }; if (r.n) d.n = r.n; if (comp && comp.state.paid) { var rv = comp.renderVals(); if (rv.rName) d.nm = String(rv.rName).slice(0, 8); if (comp.state.rName) d.cn = 1; if (comp.state.rDesc) d.ds = String(comp.state.rDesc).slice(0, 24); } return b64u(JSON.stringify(d)); }
 // 공유 링크는 /r/<코드>: 이 주소의 OG 이미지가 내가 만든 레시피 썸네일이라 카톡엔 미리보기 카드 하나만 뜬다
 function recipeUrl(r) { return SITE + '/r/' + recipeCode(r); }
 function loadImg(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
@@ -1634,7 +1636,7 @@ function composeRecipe(r) {
       var nm = t.name; while (g.measureText(nm).width > slot - 8 && nm.length > 2) nm = nm.slice(0, -1); if (nm !== t.name) nm += '…';
       g.fillText(nm, cx, 268 + 96 + 10 + 26);
     });
-    var base = more > 0 ? '외 ' + more + '개 토핑' : (R.lines[0] ? R.lines[0].name : '') + (R.lines[1] && comp.state.shell ? ' · ' + R.lines[1].name : '');
+    var base = more > 0 ? '외 ' + more + '개 토핑' : '';
     g.textAlign = 'left'; g.fillStyle = SUB; g.font = '700 26px ' + F; g.fillText(base, L, 550);
     g.textAlign = 'right'; g.fillStyle = PINK; g.font = '800 52px ' + F; g.fillText(R.total, Rt, 552);
     return toBlob(c);
@@ -1697,10 +1699,10 @@ window.yjShareRecipe = function (r) {
   r.n = comp.state.orderNo || 0;
   var R = resultText(), url = recipeUrl(r);
   var tops = (r.pieces || []).map(function (id) { return TOPPINGS[id] && TOPPINGS[id].name; }).filter(Boolean).join(' · ');
-  var text = R.name + ' — ' + R.desc + (tops ? '\n' + tops : '') + '\n' + url;
+  var text = R.name + '\n내가 만든 아이스크림 레시피 조합은 이거야' + (tops ? '\n' + tops : '') + '\n' + url;
   prepRecipe(r);
   copyText(text).then(function () {}, function () {});
-  if (navigator.share) return navigator.share({ title: R.name, text: R.name + ' — ' + R.desc, url: url }).then(function () { sendEvent('레시피 공유 완료', { '방법': '공유창' }); }, function () { yjToast('링크와 설명을 복사했어요'); });
+  if (navigator.share) return navigator.share({ text: text }).then(function () { sendEvent('레시피 공유 완료', { '방법': '공유창' }); }, function () { yjToast('링크와 설명을 복사했어요'); });
   yjToast('링크와 설명을 복사했어요'); sendEvent('레시피 공유 완료', { '방법': '복사' });
 };
 // 레시피 링크로 들어오면: 시럽까지 뿌린 완성본(뚜껑 덮기 직전)을 보여줌
@@ -1710,7 +1712,7 @@ function readRecipe() {
     var d = JSON.parse(unb64u(m[1])), ok = function (list, id) { return list.some(function (x) { return x.id === id; }); };
     var size = [1, 2, 3, 4].indexOf(+d.z) >= 0 ? +d.z : 1;
     var pieces = (d.p || []).filter(function (id, i, a) { return TOPPINGS[id] && a.indexOf(id) === i; }).slice(0, MAX_TOPPINGS[size]);
-    return { intro: false, step: 5, size: size, shell: ok(SHELLS, d.s) ? d.s : null, syrup: ok(SYRUPS, d.y) ? d.y : null, pieces: pieces, sharedView: true, paid: true, paying: 3, orderNo: +d.n || 0, rName: d.nm ? String(d.nm).slice(0, 8) : null, rDesc: d.ds ? String(d.ds).slice(0, 24) : null };
+    return { intro: false, step: 5, size: size, shell: ok(SHELLS, d.s) ? d.s : null, syrup: ok(SYRUPS, d.y) ? d.y : null, pieces: pieces, sharedView: true, paid: true, paying: 3, orderNo: +d.n || 0, rName: d.nm && d.cn ? String(d.nm).slice(0, 8) : null, rDesc: d.ds ? String(d.ds).slice(0, 24) : null };
   } catch (e) { return null; }
 }
 // 단계 이동·머문 시간·이탈 지점 기록
