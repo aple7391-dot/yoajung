@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;background:#E9E6E2;overflow:hidden;-webkit-tap-hi
 .yj-e-sheet>*{margin-left:var(--cx)}
 .yj-status{transform:translateY(var(--cy))}
 .yj-modal,.yj-paid,.yj-gingham{width:100%!important;height:100%!important}
-.yj-sumwrap.at-end .yj-more{opacity:0}
+.yj-more .yj-more-up{display:none}.yj-sumwrap.at-end .yj-more .yj-more-up{display:inline}.yj-sumwrap.at-end .yj-more .yj-more-dn{display:none}.yj-sumwrap.at-end .yj-more-ic{transform:rotate(180deg)}.yj-more:focus-visible{outline:2px solid var(--color-accent);outline-offset:1px}
 .yj-sumlist{scrollbar-width:thin;scrollbar-color:#F3A3C8 transparent}
 .yj-sumlist::-webkit-scrollbar{width:4px}.yj-sumlist::-webkit-scrollbar-thumb{background:#F3A3C8;border-radius:2px}
 /* 결과 화면: 뒤쪽 컵·미니 컵·뚜껑은 숨김(저장 그림은 위치만 읽어 감), 결과는 세로 스크롤 */
@@ -307,7 +307,7 @@ a{color:#231B18}a:hover{color:#E5007A}
         </div>
         <div style="margin: 8px 0 4px; border-top: 1.5px dashed var(--color-divider);"></div>
         <div class="yj-sumwrap" style="position: relative;">
-        <div class="yj-row yj-sumlist" style="height: 88px; overflow-y: auto;">
+        <div class="yj-row yj-sumlist" style="height: {{summaryListH}}px; overflow-y: auto;">
           <sc-for list="{{summaryRows}}" as="r">
             <div style="height: 22px; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px;">
               <span style="flex: none; width: 28px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-text-secondary);">{{r.tag}}</span>
@@ -317,7 +317,7 @@ a{color:#231B18}a:hover{color:#E5007A}
             </div>
           </sc-for>
         </div>
-        <sc-if value="{{summaryMore}}"><div class="yj-more" aria-hidden="true" style="position: absolute; left: 0; right: 10px; bottom: 0; height: 34px; background: linear-gradient(rgba(255,255,255,0), #FFFFFF 70%); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; transition: opacity .2s;"><span style="display: flex; align-items: center; gap: 2px; height: 18px; padding: 0 8px; border-radius: 9px; background: #FFE3EF; font-size: 12px; line-height: 16px; font-weight: 800; color: var(--color-accent);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>아래로 {{summaryMoreN}}개 더</span></div></sc-if>
+        <sc-if value="{{summaryMore}}"><button type="button" class="yj-more" aria-label="주문서 나머지 {{summaryMoreN}}개 보기" style="width: 100%; height: 22px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: #FFF0F6; display: flex; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 12px; line-height: 16px; font-weight: 800; color: var(--color-accent); cursor: pointer;"><svg class="yj-more-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg><span class="yj-more-dn">{{summaryMoreN}}개 더 보기</span><span class="yj-more-up">처음으로</span></button></sc-if>
         </div>
         <div style="margin-top: 4px; padding-top: 6px; border-top: 2px solid var(--color-text-primary); height: 28px; display: flex; align-items: center; justify-content: space-between;">
           <span style="font-size: 15px; line-height: 22px; font-weight: 800;">합계</span>
@@ -543,6 +543,7 @@ host.addEventListener('wheel', function (e) {
   var row = e.target.closest && e.target.closest('.yj-row'); if (!row || row.scrollWidth <= row.clientWidth + 2) return;
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.yj-more'); if (!b) return; var l = b.parentNode.querySelector('.yj-sumlist'); if (l) l.scrollTo({ top: b.parentNode.classList.contains('at-end') ? 0 : l.scrollHeight, behavior: 'smooth' }); });
 document.addEventListener('scroll', function (e) { var el = e.target; if (el && el.classList && el.classList.contains('yj-sumlist')) el.parentNode.classList.toggle('at-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 2); }, true);
 ['click', 'pointerdown', 'contextmenu', 'input', 'keydown'].forEach(function (type) {
   host.addEventListener(type, function (e) {
@@ -1364,7 +1365,7 @@ class Component extends DCLogic {
       canGrow: s.step === 3 && s.size < 4 && !s.toast, showSizeTip: !!s.sizeTip && s.step === 3 && s.size < 4 && !s.toast, openSize: function () { track('사이즈 올리기 열기', { '현재 사이즈': sizeKo(s.size), '안내 보고 누름': !!s.sizeTip }); self.setState({ modal: 'size', sizeTip: false }); },
       sheetTop: L.sheetTop, sheetH: sheetH, ctaTop: sheetH - 73,
       showTabs: s.step === 3, tabs: tabs, showTray: !packed && !s.sharedView, showCta: !s.sharedView, sharedView: !!s.sharedView, rowTop: s.step === 3 ? 72 : (s.step <= 2 ? 28 : 24), trayMargin: (s.step <= 2 || s.step === 4) ? '0 auto' : '0', tray: (function () { var key = s.step + '|' + (s.step === 3 ? s.cat : ''); if (self.trayKey !== key) { self.trayKey = key; self.trayFlip = self.trayFlip ? 0 : 1; } return tray.map(function (it, k) { it.cls = 'yj-ti' + self.trayFlip; it.delay = (s.entering ? 320 : 0) + k * 45; return it; }); })(),
-      showSummary: packed || !!s.sharedView, summaryText: summaryBits.join(' · '), summaryRows: summaryRows, summaryMore: summaryRows.length > 4, summaryMoreN: Math.max(0, summaryRows.length - 4), summaryCount: lines.length + '개',
+      showSummary: packed || !!s.sharedView, summaryText: summaryBits.join(' · '), summaryRows: summaryRows, summaryMore: summaryRows.length > 4, summaryListH: summaryRows.length > 4 ? 66 : 88, summaryMoreN: Math.max(0, summaryRows.length - 3), summaryCount: lines.length + '개',
       prevDisabled: 'false', prevOpacity: 1, prevLabel: s.step === 1 ? '취소' : '이전',
       prev: function () {
         track('이전 버튼 클릭', { '화면': STEP_KO[STEP_KEY[s.step]] });
@@ -1652,32 +1653,37 @@ function composeSave() {
     return toBlob(c);
   });
 }
-// 링크 미리보기 1200×630 (결과 OG 보드): 이름·설명 + 대표 토핑 사진(최대 4개, 나머지는 '외 N개 토핑') + 합계, 오른쪽 접시 위 아이스크림
+// 링크 미리보기 1200×630: OG 편집 보드 구성(주문서) 그대로, 맨 위 제목만 결과 이름
 function composeRecipe(r) {
-  var R = resultText(), F = '"Pretendard Variable", Pretendard, sans-serif', PINK = '#E5007A', INK = '#231B18', SUB = '#6E6A73';
   var c = document.createElement('canvas'); c.width = 1200; c.height = 630; var g = c.getContext('2d');
+  var n = r.n || comp.state.orderNo || 0, no = n ? 'No.' + String(n).padStart(4, '0') : '';
   paleGingham(g, 1200, 630);
-  var tops = (comp.state.pieces || []).map(function (id) { return TOPPINGS[id]; }).filter(Boolean), show = tops.slice(0, 4), more = tops.length - show.length;
-  return Promise.all([doilyImg(), cupOnly(720)].concat(show.map(function (t) { return loadImg(t.src); }))).then(function (a) {
-    if (a[0]) { g.save(); g.shadowColor = 'rgba(35,27,24,0.16)'; g.shadowBlur = 14; g.shadowOffsetX = 8; g.shadowOffsetY = 16; g.drawImage(a[0], 676, 40, 550, 550); g.restore(); }
-    if (a[1]) g.drawImage(a[1], 791, 155, 320, 320);
-    g.save(); g.shadowColor = 'rgba(70,6,34,0.14)'; g.shadowBlur = 28; g.shadowOffsetX = 10; g.shadowOffsetY = 16; g.fillStyle = '#FFFFFF'; rr(g, 56, 40, 590, 550, 32); g.fill(); g.restore();
-    var L = 100, Rt = 602;
-    g.textAlign = 'left'; g.fillStyle = INK; var ofs = 76; do { g.font = '800 ' + ofs + 'px ' + F; ofs -= 2; } while (g.measureText(R.name).width > Rt - L && ofs > 40); g.fillText(R.name, L, 80 + 70);
-    g.fillStyle = SUB; var dfs = 30; do { g.font = '600 ' + dfs + 'px ' + F; dfs--; } while (g.measureText(R.desc).width > Rt - L && dfs > 20); g.fillText(R.desc, L, 172 + 30);
-    g.strokeStyle = 'rgba(229,0,122,0.3)'; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.moveTo(L, 244); g.lineTo(Rt, 244); g.stroke(); g.setLineDash([]);
-    var slot = (Rt - L) / 4;
-    show.forEach(function (t, i) {
-      var cx = L + slot * i + slot / 2;
-      g.fillStyle = '#FFF4F9'; g.beginPath(); g.arc(cx, 268 + 48, 48, 0, Math.PI * 2); g.fill();
-      var im = a[2 + i]; if (im) g.drawImage(im, cx - 40, 268 + 8, 80, 80);
-      g.textAlign = 'center'; g.fillStyle = INK; g.font = '700 26px ' + F;
-      var nm = t.name; while (g.measureText(nm).width > slot - 8 && nm.length > 2) nm = nm.slice(0, -1); if (nm !== t.name) nm += '…';
-      g.fillText(nm, cx, 268 + 96 + 10 + 26);
+  // 배치는 캔버스 'OG 편집' 보드에서 사용자가 맞춘 값 (레이스 593, 아이스크림 401, 미니 컵 155)
+  return drawPlate(g, 991.5, 307.5, 593, { cx: 999.5, cy: 315, w: 401 }).then(function () {
+    return drawSide(g, [{ cx: 809.5, cy: 507.5, s: 155 }, { cx: 707.5, cy: 372.5, s: 155 }, { cx: 1120, cy: 92, s: 130 }]);
+  }).then(function () {
+    var F = '"Pretendard Variable", Pretendard, sans-serif', PINK = '#E5007A', INK = '#231B18', SUB = '#6E6A73';
+    var X = 64, Y = 72, PW = 520, L = X + 44, R = X + PW - 44;
+    g.save(); g.shadowColor = 'rgba(70,6,34,0.16)'; g.shadowBlur = 28; g.shadowOffsetX = 10; g.shadowOffsetY = 16;
+    g.fillStyle = '#FFFFFF'; g.fillRect(X, Y, PW, 630 - Y + 40); g.restore();
+    g.font = '700 32px ' + F; g.textAlign = 'right'; g.fillStyle = PINK; g.fillText(no, R, Y + 78);
+    var title = resultText().name, nw = no ? g.measureText(no).width + 24 : 0, tfs = 40;   // 맨 위 = 결과 이름 (OG 편집 copy 보드)
+    do { g.font = '800 ' + tfs + 'px ' + F; tfs -= 2; } while (g.measureText(title).width > R - L - nw && tfs > 24);
+    g.textAlign = 'left'; g.fillText(title, L, Y + 78);
+    g.fillRect(L, Y + 98, R - L, 4);
+    var RT = resultText(), LN = RT.lines, rows = LN.length <= 4 ? LN : LN.slice(0, 4), more = LN.length - rows.length, y = Y + 104;
+    rows.forEach(function (l) {
+      g.fillStyle = SUB; g.font = '600 36px ' + F; g.textAlign = 'right'; g.fillText(l.price, R, y + 52);
+      var pw = g.measureText(l.price).width;
+      g.fillStyle = INK; g.font = '700 38px ' + F; g.textAlign = 'left';
+      var name = l.name; while (g.measureText(name).width > R - L - pw - 28 && name.length > 2) name = name.slice(0, -1); if (name !== l.name) name += '…';
+      g.fillText(name, L, y + 52); y += 60;
     });
-    var base = more > 0 ? '외 ' + more + '개 토핑' : '';
-    g.textAlign = 'left'; g.fillStyle = SUB; g.font = '700 26px ' + F; g.fillText(base, L, 550);
-    g.textAlign = 'right'; g.fillStyle = PINK; g.font = '800 52px ' + F; g.fillText(R.total, Rt, 552);
+    if (more > 0) { g.fillStyle = SUB; g.font = '600 32px ' + F; g.textAlign = 'left'; g.fillText('외 ' + more + '개', L, y + 40); }
+    var ty = 548;
+    g.fillStyle = '#E8DDE2'; g.fillRect(L, ty - 66, R - L, 3);
+    g.fillStyle = INK; g.font = '700 36px ' + F; g.textAlign = 'left'; g.fillText('합계', L, ty);
+    g.fillStyle = PINK; g.font = '800 62px ' + F; g.textAlign = 'right'; g.fillText(RT.total, R, ty + 4); g.textAlign = 'left';
     return toBlob(c);
   });
 }
