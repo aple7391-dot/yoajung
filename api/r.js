@@ -1,15 +1,26 @@
 // 레시피 공유 링크: /r/<코드> → 이 함수.
 // 카카오톡·인스타 같은 미리보기 봇에는 그 레시피 썸네일을 OG 이미지로 주고,
 // 사람은 바로 /?r=<코드> 레시피 화면으로 넘어간다.
-const { head } = require('@vercel/blob');
-const { pathFor, keyFor, CODE_RE } = require('./recipe');
+const { head, get } = require('@vercel/blob');
+const { pathFor, keyFor, CODE_RE, SHORT_RE } = require('./recipe');
+
+// 짧은 주소 → 원래 코드. 공유 직후엔 아직 저장 중일 수 있어 잠깐씩 다시 확인
+async function longCode(s) {
+  for (let i = 0; i < 4; i++) {
+    const r = await get('recipes/s/' + s + '.txt', { access: 'private' }).catch(() => null);
+    if (r && r.statusCode === 200) return (await new Response(r.stream).text()).trim();
+    await new Promise((ok) => setTimeout(ok, 800));
+  }
+  return '';
+}
 
 const SITE = 'https://yoajung-ten.vercel.app';
 const TITLE = '요거트 아이스크림 만들기';
 const DESC = '나만의 아이스크림 레시피를 만들어보세요';
 
 module.exports = async (req, res) => {
-  const code = String((req.query && req.query.c) || '');
+  let code = String((req.query && req.query.c) || '');
+  if (SHORT_RE.test(code)) code = await longCode(code);
   if (!CODE_RE.test(code)) { res.statusCode = 302; res.setHeader('Location', SITE + '/'); return res.end(); }
   let image = null;
   if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
@@ -31,7 +42,7 @@ module.exports = async (req, res) => {
     '<meta property="og:type" content="website">' +
     '<meta property="og:title" content="' + title + '">' +
     '<meta property="og:description" content="' + desc + '">' +
-    '<meta property="og:url" content="' + SITE + '/r/' + code + '">' +
+    '<meta property="og:url" content="' + SITE + '/r/' + String(req.query.c) + '">' +
     '<meta property="og:image" content="' + og + '">' +
     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + og + '">' +

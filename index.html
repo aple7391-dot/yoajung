@@ -448,7 +448,7 @@ a{color:#231B18}a:hover{color:#E5007A}
           </section>
         </article>
         <div style="margin-top: 28px; display: flex; gap: 12px;">
-          <button onClick="{{shareRecipe}}" style="flex: 1; height: 52px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.85); color: #FFFFFF; font-size: 16px; line-height: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6"></path></svg>조합 추천하기</button>
+          <button onClick="{{shareRecipe}}" style="flex: 1; height: 52px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.85); color: #FFFFFF; font-size: 16px; line-height: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6"></path></svg>조합 공유하기</button>
           <button onClick="{{saveImage}}" aria-label="이미지 저장" style="flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--color-text-primary); color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
         </div>
         <button onClick="{{restart}}" style="margin-top: 16px; width: 100%; height: 56px; border-radius: 999px; background: #FFFFFF; color: var(--color-accent); font-size: 17px; line-height: 24px; font-weight: 800;">다른 조합 만들기</button>
@@ -675,7 +675,7 @@ function menuName(s) {
   var parts = [];
   if (fruits.length) parts.push(has(SOUR_FRUIT) ? '상큼한 과일' : '달콤한 과일');
   if (tops.some(function (t) { return t.cat === 'cereal' || t.cat === 'snack'; })) parts.push('바삭한 식감');
-  if (has(CREAMY)) parts.push('꾸덕한 한 스푼');
+  if (has(CREAMY)) parts.push('꾸덕함');
   if (s.shell === 'choco' || s.syrup === 'choco' || has(['chocoring', 'chocochip', 'popchoco', 'chocogranola'])) parts.push('진한 초코');
   if (has(['honeycomb'])) parts.push('꿀 한 스푼');
   var desc = parts.length ? parts.slice(0, 3).join(' + ') : '부드러운 요거트 그대로';
@@ -695,7 +695,7 @@ function tasteRecs(s, top) {
   var have = s.pieces || [];
   var list = ORDER.filter(function (id) { return have.indexOf(id) < 0 && TASTE_W[id]; }).map(function (id) {
     var w = TASTE_W[id]; return { id: id, sc: w[top[0]] * 2 + w[top[1]] - (w[0] + w[1] + w[2] + w[3] - w[top[0]] - w[top[1]]) };
-  }).filter(function (x) { return x.sc >= 3; }).sort(function (a, b) { return b.sc - a.sc; });
+  }).sort(function (a, b) { return b.sc - a.sc; });   // 점수 문턱 없이 맛이 가장 가까운 순으로 2~3개는 꼭 보여줌
   var pick = [], cats = {};
   list.forEach(function (x) { var c = TOPPINGS[x.id].cat; if (pick.length < 4 && (cats[c] || 0) < 2) { pick.push(x.id); cats[c] = (cats[c] || 0) + 1; } });
   return pick.length >= 2 ? pick.slice(0, 3) : [];
@@ -1508,7 +1508,9 @@ function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '
 function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
 function recipeCode(r) { var d = { z: r.size, s: r.shell, p: r.pieces, y: r.syrup }; if (r.n) d.n = r.n; if (comp && comp.state.paid) { var rv = comp.renderVals(); if (rv.rName) d.nm = String(rv.rName).slice(0, 8); if (comp.state.rName) d.cn = 1; if (comp.state.rDesc) d.ds = String(comp.state.rDesc).slice(0, 24); } return b64u(JSON.stringify(d)); }
 // 공유 링크는 /r/<코드>: 이 주소의 OG 이미지가 내가 만든 레시피 썸네일이라 카톡엔 미리보기 카드 하나만 뜬다
-function recipeUrl(r) { return SITE + '/r/' + recipeCode(r); }
+// 짧은 주소: 긴 코드의 해시 9자 이내. 서버(api/recipe.js)가 같은 해시로 코드를 저장해 두고 /r/<짧은 코드>에서 찾아 씀
+function shortFor(code) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0; i < code.length; i++) { var ch = code.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); var n = 4294967296 * (2097151 & h2) + (h1 >>> 0), A = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', s = ''; do { s = A[n % 62] + s; n = Math.floor(n / 62); } while (n > 0); return s; }
+function recipeUrl(r) { return SITE + '/r/' + shortFor(recipeCode(r)); }
 function loadImg(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
 // ---- 그림 만들기: 레이스 접시 위에 시럽까지 뿌린 컵 (저장 이미지·공유 썸네일 공통) ----
 function cupItems() {
