@@ -40,6 +40,12 @@ html,body{margin:0;height:100%;background:#E9E6E2;overflow:hidden;-webkit-tap-hi
 .yj-e-sheet>*{margin-left:var(--cx)}
 .yj-status{transform:translateY(var(--cy))}
 .yj-modal,.yj-paid,.yj-gingham{width:100%!important;height:100%!important}
+/* 결과 화면: 뒤쪽 컵·미니 컵·뚜껑은 숨김(저장 그림은 위치만 읽어 감), 결과는 세로 스크롤 */
+.is-paid .yj-e-cup,.is-paid [aria-label="투명 컵에 따로 담긴 토핑"],.is-paid .yj-lid,.is-paid .yj-sticker,.is-paid .yj-lid-aside{visibility:hidden}
+.yj-result>.yj-result-in{margin-left:var(--cx)}
+.yj-result-in{padding-bottom:calc(40px + var(--sb,0px))!important}
+.yj-sheet-up{padding-bottom:calc(36px + var(--sb,0px))!important;animation:yjSheetIn .35s cubic-bezier(.2,.8,.2,1) both}
+.yj-sheet-up>*{max-width:345px;margin-left:auto!important;margin-right:auto!important}
 /* 위 여백(상태바·다이내믹 아일랜드 자리)까지 그 화면의 배경이 그대로 이어지게: 투명한 위 테두리로 내용만 내리고 배경은 테두리 밑까지 칠함 */
 #yj-host>[data-yj-root]{box-sizing:border-box;border-top:var(--bt,0px) solid transparent;background-origin:border-box;overflow:visible!important}  /* 루트가 테두리 영역을 잘라내지 않게(바깥 #yj-stage가 잘라 줌) */
 .yj-modal,.yj-paid,.yj-gingham{box-sizing:border-box;margin-top:calc(-1 * var(--bt,0px));height:calc(100% + var(--bt,0px))!important;border-top:var(--bt,0px) solid transparent;background-origin:border-box}
@@ -359,50 +365,105 @@ a{color:#231B18}a:hover{color:#E5007A}
   </sc-if>
 
   <sc-if value="{{paid}}">
-    <div class="yj-scrim yj-paid" style="position: absolute; left: 0; top: 0; width: 393px; height: 716px; background: var(--color-accent); z-index: 30;">
-      <svg aria-hidden="true" width="155" height="155" viewBox="0 0 320 320" class="yj-plate" style="position: absolute; left: 119px; top: 12px; filter: drop-shadow(4px 8px 10px rgba(70,6,34,0.22));"><path d="M302.0 160.0 A14.6 14.6 0 0 1 299.3 187.7 A14.6 14.6 0 0 1 291.2 214.3 A14.6 14.6 0 0 1 278.1 238.9 A14.6 14.6 0 0 1 260.4 260.4 A14.6 14.6 0 0 1 238.9 278.1 A14.6 14.6 0 0 1 214.3 291.2 A14.6 14.6 0 0 1 187.7 299.3 A14.6 14.6 0 0 1 160.0 302.0 A14.6 14.6 0 0 1 132.3 299.3 A14.6 14.6 0 0 1 105.7 291.2 A14.6 14.6 0 0 1 81.1 278.1 A14.6 14.6 0 0 1 59.6 260.4 A14.6 14.6 0 0 1 41.9 238.9 A14.6 14.6 0 0 1 28.8 214.3 A14.6 14.6 0 0 1 20.7 187.7 A14.6 14.6 0 0 1 18.0 160.0 A14.6 14.6 0 0 1 20.7 132.3 A14.6 14.6 0 0 1 28.8 105.7 A14.6 14.6 0 0 1 41.9 81.1 A14.6 14.6 0 0 1 59.6 59.6 A14.6 14.6 0 0 1 81.1 41.9 A14.6 14.6 0 0 1 105.7 28.8 A14.6 14.6 0 0 1 132.3 20.7 A14.6 14.6 0 0 1 160.0 18.0 A14.6 14.6 0 0 1 187.7 20.7 A14.6 14.6 0 0 1 214.3 28.8 A14.6 14.6 0 0 1 238.9 41.9 A14.6 14.6 0 0 1 260.4 59.6 A14.6 14.6 0 0 1 278.1 81.1 A14.6 14.6 0 0 1 291.2 105.7 A14.6 14.6 0 0 1 299.3 132.3 A14.6 14.6 0 0 1 302.0 160.0 Z" fill="#FFFFFF"></path><circle cx="289.4" cy="172.7" r="3.4" fill="#FED6EA"></circle><circle cx="284.4" cy="197.7" r="3.4" fill="#FED6EA"></circle><circle cx="274.6" cy="221.3" r="3.4" fill="#FED6EA"></circle><circle cx="260.5" cy="242.5" r="3.4" fill="#FED6EA"></circle><circle cx="242.5" cy="260.5" r="3.4" fill="#FED6EA"></circle><circle cx="221.3" cy="274.6" r="3.4" fill="#FED6EA"></circle><circle cx="197.7" cy="284.4" r="3.4" fill="#FED6EA"></circle><circle cx="172.7" cy="289.4" r="3.4" fill="#FED6EA"></circle><circle cx="147.3" cy="289.4" r="3.4" fill="#FED6EA"></circle><circle cx="122.3" cy="284.4" r="3.4" fill="#FED6EA"></circle><circle cx="98.7" cy="274.6" r="3.4" fill="#FED6EA"></circle><circle cx="77.5" cy="260.5" r="3.4" fill="#FED6EA"></circle><circle cx="59.5" cy="242.5" r="3.4" fill="#FED6EA"></circle><circle cx="45.4" cy="221.3" r="3.4" fill="#FED6EA"></circle><circle cx="35.6" cy="197.7" r="3.4" fill="#FED6EA"></circle><circle cx="30.6" cy="172.7" r="3.4" fill="#FED6EA"></circle><circle cx="30.6" cy="147.3" r="3.4" fill="#FED6EA"></circle><circle cx="35.6" cy="122.3" r="3.4" fill="#FED6EA"></circle><circle cx="45.4" cy="98.7" r="3.4" fill="#FED6EA"></circle><circle cx="59.5" cy="77.5" r="3.4" fill="#FED6EA"></circle><circle cx="77.5" cy="59.5" r="3.4" fill="#FED6EA"></circle><circle cx="98.7" cy="45.4" r="3.4" fill="#FED6EA"></circle><circle cx="122.3" cy="35.6" r="3.4" fill="#FED6EA"></circle><circle cx="147.3" cy="30.6" r="3.4" fill="#FED6EA"></circle><circle cx="172.7" cy="30.6" r="3.4" fill="#FED6EA"></circle><circle cx="197.7" cy="35.6" r="3.4" fill="#FED6EA"></circle><circle cx="221.3" cy="45.4" r="3.4" fill="#FED6EA"></circle><circle cx="242.5" cy="59.5" r="3.4" fill="#FED6EA"></circle><circle cx="260.5" cy="77.5" r="3.4" fill="#FED6EA"></circle><circle cx="274.6" cy="98.7" r="3.4" fill="#FED6EA"></circle><circle cx="284.4" cy="122.3" r="3.4" fill="#FED6EA"></circle><circle cx="289.4" cy="147.3" r="3.4" fill="#FED6EA"></circle><circle cx="160" cy="160" r="122" fill="none" stroke="#FED6EA" stroke-width="4" stroke-dasharray="0.1 9" stroke-linecap="round"></circle><circle cx="160" cy="160" r="112" fill="#FFFFFF" stroke="#FFEAF4" stroke-width="2"></circle></svg>
-      <button class="yj-up yj-ghost-sm" onClick="{{saveImage}}" style="position: absolute; left: 227px; top: 168px; width: 88px; height: 24px; box-sizing: border-box; padding: 0; border-radius: 999px; border: 1px solid rgba(255,255,255,0.7); background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 700; animation-delay: 1s;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>이미지 저장</button>
-      <article class="yj-print" style="position: absolute; left: 78px; top: 204px; width: 237px; box-sizing: border-box; padding: 14px 16px 16px; background: #FFFFFF; filter: drop-shadow(6px 10px 10px rgba(70,6,34,0.3)); display: flex; flex-direction: column; gap: 8px; animation-delay: .7s;">
-        <div style="display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 6px; border-bottom: 2px solid var(--color-accent);">
-          <span style="font-size: 16px; line-height: 22px; font-weight: 800; color: var(--color-accent);">주문서</span>
-          <span style="font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums;">{{orderNoText}}</span>
-        </div>
-        <div class="yj-row" style="display: flex; flex-direction: column; max-height: 135px; overflow-y: auto;">
-          <sc-for list="{{receiptLines}}" as="r">
-            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--color-divider); font-size: 13px; line-height: 18px;"><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{r.name}}</span><span style="flex: none; color: var(--color-text-secondary); font-variant-numeric: tabular-nums;">{{r.price}}</span></div>
-          </sc-for>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 14px; line-height: 20px; font-weight: 700;">합계</span><span style="font-size: 20px; line-height: 26px; font-weight: 800; font-variant-numeric: tabular-nums;">{{totalText}}</span></div>
-        <div class="yj-stamp" aria-label="결제 완료" style="position: absolute; right: 12px; bottom: 40px; width: 62px; height: 62px; box-sizing: border-box; border: 2.5px solid var(--color-accent); border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--color-accent); animation-delay: 1.2s;"><span style="font-size: 12px; line-height: 15px; font-weight: 800;">결제</span><span style="font-size: 12px; line-height: 15px; font-weight: 800;">완료</span></div>
-        <svg aria-hidden="true" width="237" height="7" viewBox="0 0 237 7" style="position: absolute; left: 0; bottom: -7px;"><path fill="#FFFFFF" d="M0 0 L4 7 L8 0 L12 7 L16 0 L20 7 L24 0 L28 7 L32 0 L36 7 L40 0 L44 7 L48 0 L52 7 L56 0 L60 7 L64 0 L68 7 L72 0 L76 7 L80 0 L84 7 L88 0 L92 7 L96 0 L100 7 L104 0 L108 7 L112 0 L116 7 L120 0 L124 7 L128 0 L132 7 L136 0 L140 7 L144 0 L148 7 L152 0 L156 7 L160 0 L164 7 L168 0 L172 7 L176 0 L180 7 L184 0 L188 7 L192 0 L196 7 L200 0 L204 7 L208 0 L212 7 L216 0 L220 7 L224 0 L228 7 L232 0 L236 7 L240 0 L237 0 Z"></path></svg>
-      </article>
-        <div class="yj-paid-bottom yj-up" role="group" aria-label="구매에 얼마나 도움될 것 같으세요?" style="display: {{rateDisp}}; position: absolute; left: 16px; top: 496px; width: 361px; height: 64px; flex-direction: column; align-items: center; gap: 8px; animation-delay: 0s;">
-          <span style="font-size: 15px; line-height: 20px; font-weight: 800; color: #FFFFFF;">구매에 얼마나 도움될 것 같으세요?</span>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 11px; line-height: 14px; font-weight: 600; color: rgba(255,255,255,0.85);">전혀</span>
-            <sc-for list="{{rateBtns}}" as="rb">
-              <button onClick="{{rb.pick}}" aria-label="{{rb.label}}" style="width: 34px; height: 34px; border-radius: 999px; background: #FFFFFF; color: var(--color-accent); font-size: 15px; line-height: 20px; font-weight: 800; font-variant-numeric: tabular-nums;">{{rb.n}}</button>
-            </sc-for>
-            <span style="font-size: 11px; line-height: 14px; font-weight: 600; color: rgba(255,255,255,0.85);">많이</span>
+    <!-- 결과 화면(조합 추천) v0.6: 아래로 넘겨 보는 한 장 -->
+    <div class="yj-scrim yj-paid yj-result" style="position: absolute; left: 0; top: 0; width: 393px; height: 716px; background: var(--color-accent); z-index: 30; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;">
+      <div class="yj-result-in" style="position: relative; width: 393px; box-sizing: border-box; padding: 16px 20px 40px;">
+        <article class="yj-up" aria-label="조합 추천 결과" style="box-sizing: border-box; padding: 28px 24px; border-radius: 28px; background: #FFFFFF; box-shadow: 6px 10px 24px rgba(70,6,34,0.22); color: var(--color-text-primary);">
+          <div style="position: relative; height: 160px;">
+            <svg aria-hidden="true" width="160" height="160" viewBox="0 0 320 320" style="position: absolute; left: 72.5px; top: 0; filter: drop-shadow(4px 8px 10px rgba(120,20,70,0.14));"><path d="M302.0 160.0 A14.6 14.6 0 0 1 299.3 187.7 A14.6 14.6 0 0 1 291.2 214.3 A14.6 14.6 0 0 1 278.1 238.9 A14.6 14.6 0 0 1 260.4 260.4 A14.6 14.6 0 0 1 238.9 278.1 A14.6 14.6 0 0 1 214.3 291.2 A14.6 14.6 0 0 1 187.7 299.3 A14.6 14.6 0 0 1 160.0 302.0 A14.6 14.6 0 0 1 132.3 299.3 A14.6 14.6 0 0 1 105.7 291.2 A14.6 14.6 0 0 1 81.1 278.1 A14.6 14.6 0 0 1 59.6 260.4 A14.6 14.6 0 0 1 41.9 238.9 A14.6 14.6 0 0 1 28.8 214.3 A14.6 14.6 0 0 1 20.7 187.7 A14.6 14.6 0 0 1 18.0 160.0 A14.6 14.6 0 0 1 20.7 132.3 A14.6 14.6 0 0 1 28.8 105.7 A14.6 14.6 0 0 1 41.9 81.1 A14.6 14.6 0 0 1 59.6 59.6 A14.6 14.6 0 0 1 81.1 41.9 A14.6 14.6 0 0 1 105.7 28.8 A14.6 14.6 0 0 1 132.3 20.7 A14.6 14.6 0 0 1 160.0 18.0 A14.6 14.6 0 0 1 187.7 20.7 A14.6 14.6 0 0 1 214.3 28.8 A14.6 14.6 0 0 1 238.9 41.9 A14.6 14.6 0 0 1 260.4 59.6 A14.6 14.6 0 0 1 278.1 81.1 A14.6 14.6 0 0 1 291.2 105.7 A14.6 14.6 0 0 1 299.3 132.3 A14.6 14.6 0 0 1 302.0 160.0 Z" fill="#FFFFFF"></path><circle cx="289.4" cy="172.7" r="3.4" fill="#FED6EA"></circle><circle cx="284.4" cy="197.7" r="3.4" fill="#FED6EA"></circle><circle cx="274.6" cy="221.3" r="3.4" fill="#FED6EA"></circle><circle cx="260.5" cy="242.5" r="3.4" fill="#FED6EA"></circle><circle cx="242.5" cy="260.5" r="3.4" fill="#FED6EA"></circle><circle cx="221.3" cy="274.6" r="3.4" fill="#FED6EA"></circle><circle cx="197.7" cy="284.4" r="3.4" fill="#FED6EA"></circle><circle cx="172.7" cy="289.4" r="3.4" fill="#FED6EA"></circle><circle cx="147.3" cy="289.4" r="3.4" fill="#FED6EA"></circle><circle cx="122.3" cy="284.4" r="3.4" fill="#FED6EA"></circle><circle cx="98.7" cy="274.6" r="3.4" fill="#FED6EA"></circle><circle cx="77.5" cy="260.5" r="3.4" fill="#FED6EA"></circle><circle cx="59.5" cy="242.5" r="3.4" fill="#FED6EA"></circle><circle cx="45.4" cy="221.3" r="3.4" fill="#FED6EA"></circle><circle cx="35.6" cy="197.7" r="3.4" fill="#FED6EA"></circle><circle cx="30.6" cy="172.7" r="3.4" fill="#FED6EA"></circle><circle cx="30.6" cy="147.3" r="3.4" fill="#FED6EA"></circle><circle cx="35.6" cy="122.3" r="3.4" fill="#FED6EA"></circle><circle cx="45.4" cy="98.7" r="3.4" fill="#FED6EA"></circle><circle cx="59.5" cy="77.5" r="3.4" fill="#FED6EA"></circle><circle cx="77.5" cy="59.5" r="3.4" fill="#FED6EA"></circle><circle cx="98.7" cy="45.4" r="3.4" fill="#FED6EA"></circle><circle cx="122.3" cy="35.6" r="3.4" fill="#FED6EA"></circle><circle cx="147.3" cy="30.6" r="3.4" fill="#FED6EA"></circle><circle cx="172.7" cy="30.6" r="3.4" fill="#FED6EA"></circle><circle cx="197.7" cy="35.6" r="3.4" fill="#FED6EA"></circle><circle cx="221.3" cy="45.4" r="3.4" fill="#FED6EA"></circle><circle cx="242.5" cy="59.5" r="3.4" fill="#FED6EA"></circle><circle cx="260.5" cy="77.5" r="3.4" fill="#FED6EA"></circle><circle cx="274.6" cy="98.7" r="3.4" fill="#FED6EA"></circle><circle cx="284.4" cy="122.3" r="3.4" fill="#FED6EA"></circle><circle cx="289.4" cy="147.3" r="3.4" fill="#FED6EA"></circle><circle cx="160" cy="160" r="122" fill="none" stroke="#FED6EA" stroke-width="4" stroke-dasharray="0.1 9" stroke-linecap="round"></circle><circle cx="160" cy="160" r="112" fill="#FFFFFF" stroke="#FFEAF4" stroke-width="2"></circle></svg>
+            <sc-if value="{{resultImg}}"><img src="{{resultImg}}" alt="내가 만든 아이스크림" style="position: absolute; left: 88.5px; top: 16px; width: 128px; height: 128px; object-fit: contain;"></sc-if>
           </div>
+          <sc-if value="{{editName}}">
+            <div style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 8px;">
+              <input class="yj-edit" maxlength="8" value="{{rName}}" onInput="{{nameInput}}" onKeyDown="{{editKey}}" aria-label="조합 이름 (8자 이내)" style="width: 220px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--color-accent); border-radius: 12px; font: inherit; font-size: 26px; font-weight: 800; text-align: center; color: var(--color-text-primary); background: #FFFFFF;">
+              <button onClick="{{editDone}}" aria-label="이름 저장" style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--color-accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{showName}}">
+            <div style="margin-top: 20px; display: flex; justify-content: center;">
+              <button onClick="{{startName}}" aria-label="{{nameAria}}" style="display: flex; align-items: center; gap: 8px; padding: 0 0 2px; border-bottom: 2px dashed rgba(229,0,122,0.35); color: var(--color-text-primary);">
+                <span style="font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.8px; white-space: nowrap;">{{rName}}</span>
+                <span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #FFE3EF; color: var(--color-accent); display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></span>
+              </button>
+            </div>
+          </sc-if>
+          <sc-if value="{{editDesc}}">
+            <div style="margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 8px;">
+              <input class="yj-edit" maxlength="24" value="{{rDesc}}" onInput="{{descInput}}" onKeyDown="{{editKey}}" aria-label="한 줄 설명 (24자 이내)" style="width: 260px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 2px solid var(--color-accent); border-radius: 10px; font: inherit; font-size: 15px; font-weight: 500; text-align: center; color: var(--color-text-primary); background: #FFFFFF;">
+              <button onClick="{{editDone}}" aria-label="설명 저장" style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--color-accent); color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{showDesc}}">
+            <div style="margin-top: 10px; display: flex; justify-content: center;">
+              <button onClick="{{startDesc}}" aria-label="{{descAria}}" style="display: flex; align-items: center; gap: 6px; padding: 0 0 2px; border-bottom: 1.5px dashed rgba(110,106,115,0.35); color: var(--color-text-secondary);">
+                <span style="font-size: 15px; line-height: 22px; font-weight: 500;">{{rDesc}}</span>
+                <span style="flex: none; color: var(--color-accent); display: flex;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></span>
+              </button>
+            </div>
+          </sc-if>
+          <div style="margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div role="img" aria-label="{{t0.aria}}" style="box-sizing: border-box; height: 92px; padding: 16px; border-radius: 16px; background: {{t0.bg}}; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px;"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 13 3.5 9.5 4.5 16 3.5 22.5 9.5 19Z" fill="#F7C964" stroke="#DDA02C" stroke-width="1.6"/><path d="M22.5 13 28.5 9.5 27.5 16 28.5 22.5 22.5 19Z" fill="#F7C964" stroke="#DDA02C" stroke-width="1.6"/><circle cx="16" cy="16" r="7.5" fill="#FBD978" stroke="#DDA02C" stroke-width="1.8"/><path d="M12.6 14a4 4 0 0 1 2.8-2.6" fill="none" stroke="#FFFFFF" stroke-width="1.6"/><path d="M25.5 1.8l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9Z" fill="#DDA02C"/></svg><span style="display: flex; flex-direction: column;"><span style="font-size: 15px; line-height: 18px; font-weight: 800; white-space: nowrap;">단맛</span><span style="font-size: 12px; line-height: 16px; font-weight: 700; color: {{t0.c}}; white-space: nowrap;">{{t0.word}}</span></span></div>
+            <div style="display: flex; gap: 4px;"><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t0.c1}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t0.c2}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t0.c3}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t0.c4}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t0.c5}};"></span></div>
+          </div>
+          <div role="img" aria-label="{{t1.aria}}" style="box-sizing: border-box; height: 92px; padding: 16px; border-radius: 16px; background: {{t1.bg}}; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px;"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5A12 12 0 0 0 24.5 24Z" fill="#F7C6CD" stroke="#DB5672" stroke-width="2"/><path d="M7.6 13.5A8.6 8.6 0 0 0 21.6 21.6Z" fill="#F2A4B0"/><path d="M14.4 17.8 9.8 19.6M14.4 17.8 13.4 23M14.4 17.8 18 22.6" stroke="#FBE3E6" stroke-width="1.4" fill="none"/><path d="M23.5 3.5v4.2M26.8 8.4l3-2M26.8 11.8h3.4" stroke="#DB5672" stroke-width="2" fill="none"/></svg><span style="display: flex; flex-direction: column;"><span style="font-size: 15px; line-height: 18px; font-weight: 800; white-space: nowrap;">새콤함</span><span style="font-size: 12px; line-height: 16px; font-weight: 700; color: {{t1.c}}; white-space: nowrap;">{{t1.word}}</span></span></div>
+            <div style="display: flex; gap: 4px;"><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t1.c1}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t1.c2}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t1.c3}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t1.c4}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t1.c5}};"></span></div>
+          </div>
+          <div role="img" aria-label="{{t2.aria}}" style="box-sizing: border-box; height: 92px; padding: 16px; border-radius: 16px; background: {{t2.bg}}; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px;"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-14 16.5 16)"><rect x="9" y="8.5" width="15" height="15" rx="3.2" fill="#F1DCBF" stroke="#B5742E" stroke-width="2"/><circle cx="13" cy="12.7" r="1.05" fill="#B5742E"/><circle cx="20" cy="12.7" r="1.05" fill="#B5742E"/><circle cx="16.5" cy="16" r="1.05" fill="#B5742E"/><circle cx="13" cy="19.3" r="1.05" fill="#B5742E"/><circle cx="20" cy="19.3" r="1.05" fill="#B5742E"/></g><path d="M2.5 12.5l3.2 1.2M2.8 18.5l3-1.3M26.5 20.6l3-1.1M26.4 23.8l3 1.4" stroke="#8C5A2B" stroke-width="1.8" fill="none"/></svg><span style="display: flex; flex-direction: column;"><span style="font-size: 15px; line-height: 18px; font-weight: 800; white-space: nowrap;">바삭함</span><span style="font-size: 12px; line-height: 16px; font-weight: 700; color: {{t2.c}}; white-space: nowrap;">{{t2.word}}</span></span></div>
+            <div style="display: flex; gap: 4px;"><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t2.c1}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t2.c2}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t2.c3}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t2.c4}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t2.c5}};"></span></div>
+          </div>
+          <div role="img" aria-label="{{t3.aria}}" style="box-sizing: border-box; height: 92px; padding: 16px; border-radius: 16px; background: {{t3.bg}}; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px;"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 19.4 29 14.2" stroke="#8C5A3C" stroke-width="3.4" fill="none"/><ellipse cx="13" cy="21" rx="9.2" ry="6.2" fill="#B78463" stroke="#8C5A3C" stroke-width="1.8"/><path d="M5.6 20.2c2.6-4.6 10.6-5.4 14.6-1.1-3 3.3-11.4 3.4-14.6 1.1Z" fill="#F6EADB"/><path d="M8.5 9.5l1.2 3M13 7.2v3.2M17.5 9.5l-1.2 3" stroke="#8C5A3C" stroke-width="1.8" fill="none"/></svg><span style="display: flex; flex-direction: column;"><span style="font-size: 15px; line-height: 18px; font-weight: 800; white-space: nowrap;">꾸덕함</span><span style="font-size: 12px; line-height: 16px; font-weight: 700; color: {{t3.c}}; white-space: nowrap;">{{t3.word}}</span></span></div>
+            <div style="display: flex; gap: 4px;"><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t3.c1}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t3.c2}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t3.c3}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t3.c4}};"></span><span style="flex: 1; height: 10px; border-radius: 5px; background: {{t3.c5}};"></span></div>
+          </div>
+          </div>
+          <sc-if value="{{hasRecs}}">
+            <p style="margin: 32px 0 16px; font-size: 15px; line-height: 20px; font-weight: 800;">이 조합에 잘 어울려요</p>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; gap: 20px;">
+              <sc-for list="{{recs}}" as="rc">
+                <li style="width: 72px; display: flex; flex-direction: column; align-items: center; gap: 8px;"><span style="width: 64px; height: 64px; border-radius: 50%; background: #FFF6FA; display: flex; align-items: center; justify-content: center;"><img src="{{rc.src}}" alt="" style="width: 52px; height: 52px; object-fit: contain;"></span><span style="font-size: 13px; line-height: 18px; font-weight: 700; white-space: nowrap;">{{rc.name}}</span></li>
+              </sc-for>
+            </ul>
+          </sc-if>
+          <div aria-hidden="true" style="position: relative; margin: 32px -24px 0; border-top: 2px dashed rgba(229,0,122,0.28);">
+            <span style="position: absolute; left: -10px; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent);"></span>
+            <span style="position: absolute; right: -10px; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-accent);"></span>
+          </div>
+          <section aria-label="주문서" style="margin-top: 28px;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 16px; line-height: 22px; font-weight: 800; color: var(--color-accent);">주문서</span><span style="font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums;">{{orderNoText}}</span></div>
+            <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+              <sc-for list="{{receiptLines}}" as="r">
+                <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; line-height: 20px;"><span style="font-weight: 600;">{{r.name}}</span><span style="color: var(--color-text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap;">{{r.price}}</span></div>
+              </sc-for>
+            </div>
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-divider); display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 16px; line-height: 22px; font-weight: 700;">합계</span><span style="font-size: 24px; line-height: 30px; font-weight: 800; font-variant-numeric: tabular-nums;">{{totalText}}</span></div>
+          </section>
+        </article>
+        <div style="margin-top: 28px; display: flex; gap: 12px;">
+          <button onClick="{{shareRecipe}}" style="flex: 1; height: 52px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.85); color: #FFFFFF; font-size: 16px; line-height: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6"></path></svg>조합 추천하기</button>
+          <button onClick="{{saveImage}}" aria-label="이미지 저장" style="flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--color-text-primary); color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
         </div>
-      <div class="yj-paid-bottom yj-up" style="visibility: {{fbRowVis}}; position: absolute; left: 16px; top: {{fbTop}}px; width: 361px; height: {{fbH}}px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; column-gap: 10px; row-gap: 8px; animation-delay: 1.1s;">
-        <span style="flex-basis: {{fbTextBasis}}; text-align: center; font-size: 16px; line-height: 22px; font-weight: 800; color: #FFFFFF;">{{fbText}}</span>
-        <sc-if value="{{fbAsk}}">
-          <button onClick="{{voteUp}}" aria-label="좋았어요" style="width: 40px; height: 40px; border-radius: 999px; background: #FFFFFF; color: var(--color-accent); display: flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9h3zM7 11l4-8c1.7 0 2.5 1.2 2.2 2.8L12.6 9H18a2 2 0 0 1 2 2.3l-1.2 6.4A2 2 0 0 1 16.8 20H7"></path></svg></button>
-          <button onClick="{{voteDown}}" aria-label="아쉬웠어요" style="width: 40px; height: 40px; border-radius: 999px; background: #FFFFFF; color: var(--color-text-secondary); display: flex; align-items: center; justify-content: center;"><svg style="transform: rotate(180deg);" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9h3zM7 11l4-8c1.7 0 2.5 1.2 2.2 2.8L12.6 9H18a2 2 0 0 1 2 2.3l-1.2 6.4A2 2 0 0 1 16.8 20H7"></path></svg></button>
-        </sc-if>
-        <sc-if value="{{fbChoices}}">
-          <button onClick="{{askIngredient}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.8); color: #FFFFFF; font-size: 13px; line-height: 18px; font-weight: 700;">재료 추가해주세요</button>
-          <button onClick="{{askMessage}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.8); color: #FFFFFF; font-size: 13px; line-height: 18px; font-weight: 700;">뭐가 더 필요해요</button>
+        <button onClick="{{restart}}" style="margin-top: 16px; width: 100%; height: 56px; border-radius: 999px; background: #FFFFFF; color: var(--color-accent); font-size: 17px; line-height: 24px; font-weight: 800;">다른 조합 만들기</button>
+        <sc-if value="{{sharedView}}">
+          <button onClick="{{makeMine}}" style="display: block; margin: 16px auto 0; height: 44px; padding: 0 12px; color: #FFFFFF; font-size: 15px; line-height: 22px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px;">이 조합 그대로 나도 만들기</button>
         </sc-if>
       </div>
-      <button class="yj-paid-bottom yj-up" onClick="{{shareRecipe}}" style="position: absolute; left: 33px; top: 568px; width: 327px; height: 52px; border-radius: 999px; background: var(--color-text-primary); color: #FFFFFF; font-size: 16px; line-height: 24px; font-weight: 700; animation-delay: 1.2s;">레시피 공유</button>
-      <button class="yj-paid-bottom yj-up" onClick="{{restart}}" style="position: absolute; left: 33px; top: 632px; width: 327px; height: 52px; border-radius: 999px; background: #FFFFFF; color: var(--color-accent); font-size: 16px; line-height: 24px; font-weight: 700; animation-delay: 1.3s;">처음으로</button>
     </div>
-  </sc-if>
-  <sc-if value="{{saveImg}}">
-    <a class="yj-saveimg" href="{{saveImg}}" download="my-icecream.png" aria-label="완성 사진 저장" style="position: absolute; left: 119px; top: 12px; width: 155px; height: 155px; z-index: 33; -webkit-touch-callout: default;"><img src="{{saveImg}}" alt="완성한 아이스크림" style="display: block; width: 100%; height: 100%; opacity: 0.01; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; pointer-events: auto;"></a>
+    <sc-if value="{{paySheet}}">
+      <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 60; background: rgba(35,27,24,0.6);"></div>
+      <!-- 결과 화면에 처음 들어왔을 때 한 번만. 닫기 없이 골라야 닫힘. 고른 사람에게는 다시 안 뜸 -->
+      <section class="yj-sheet-up" role="dialog" aria-modal="true" aria-labelledby="yj-pay-q" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 61; box-sizing: border-box; padding: 32px 24px 36px; border-radius: 28px 28px 0 0; background: #FFFFFF; color: var(--color-text-primary);">
+        <p style="margin: 0 auto 12px; width: max-content; height: 26px; padding: 0 12px; border-radius: 13px; background: #FFE3EF; color: var(--color-accent); font-size: 13px; line-height: 26px; font-weight: 800;">딱 한 번만 물어볼게요</p>
+        <h3 id="yj-pay-q" style="margin: 0; text-align: center; font-size: 20px; line-height: 28px; font-weight: 800; letter-spacing: -0.4px;">결제 방식이 이렇게 바뀌면<br>어떨 것 같아요?</h3>
+        <p style="margin: 8px 0 0; text-align: center; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-secondary);">이미지로 시뮬레이션하면서 주문하는 방식</p>
+        <div style="margin-top: 28px; display: flex; gap: 12px;">
+          <button onClick="{{payGood}}" style="flex: 1; height: 96px; border-radius: 20px; background: #FFE3EF; color: var(--color-accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4V10zM7 10l4-7c1.5 0 2.5 1 2.5 2.5V9h5.5a2 2 0 0 1 2 2.3l-1.3 7.5A2.5 2.5 0 0 1 17.2 21H7"></path></svg><span style="font-size: 15px; line-height: 20px; font-weight: 800;">구매에 도움돼요</span></button>
+          <button onClick="{{payBad}}" style="flex: 1; height: 96px; border-radius: 20px; background: #F4F2F3; color: var(--color-text-primary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V3h3v11zM17 14l-4 7c-1.5 0-2.5-1-2.5-2.5V15H5a2 2 0 0 1-2-2.3l1.3-7.5A2.5 2.5 0 0 1 6.8 3H17"></path></svg><span style="font-size: 15px; line-height: 20px; font-weight: 800;">기존 방식이 나아요</span></button>
+        </div>
+      </section>
+    </sc-if>
   </sc-if>
 
 
@@ -476,11 +537,11 @@ host.addEventListener('wheel', function (e) {
   var row = e.target.closest && e.target.closest('.yj-row'); if (!row || row.scrollWidth <= row.clientWidth + 2) return;
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
-['click', 'pointerdown', 'contextmenu', 'input'].forEach(function (type) {
+['click', 'pointerdown', 'contextmenu', 'input', 'keydown'].forEach(function (type) {
   host.addEventListener(type, function (e) {
     var el = e.target.closest('[data-on-' + type + ']'); if (!el || !host.contains(el)) return;
     var fn = HANDLERS[+el.getAttribute('data-on-' + type)]; if (!fn) return;
-    fn({ type: type, button: e.button, clientX: e.clientX, clientY: e.clientY, target: e.target, currentTarget: el, preventDefault: function () { e.preventDefault(); } });
+    fn({ type: type, key: e.key, button: e.button, clientX: e.clientX, clientY: e.clientY, target: e.target, currentTarget: el, preventDefault: function () { e.preventDefault(); } });
   });
 });
 
@@ -556,6 +617,46 @@ var RAW = [
 var TOPPINGS = {};
 var ORDER = [];
 RAW.forEach(function (r) { TOPPINGS[r[1]] = { cat: r[0], id: r[1], name: r[2], price: r[3], src: B(r[4]), piece: B(r[5].split(',')[0]), pieces: r[5].split(',').map(B), count: r[6], scale: r[7] }; ORDER.push(r[1]); });
+
+// ── 결과 화면: 맛 점수 [단맛, 새콤함, 바삭함, 꾸덕함]. 고른 토핑·쉘·시럽의 합으로 5단계를 낸다
+var TASTE_W = {
+  strawberry: [1, 2, 0, 0], blueberry: [1, 2, 0, 0], banana: [2, 0, 0, 1], mango: [2, 1, 0, 0], goldkiwi: [1, 2, 0, 0], grapefruit: [0, 3, 0, 0], orange: [1, 2, 0, 0],
+  melon: [2, 1, 0, 0], pineapple: [1, 2, 0, 0], applemango: [2, 1, 0, 0], kiwi: [0, 3, 0, 0], cherry: [1, 2, 0, 0], grape: [2, 1, 0, 0],
+  fruitloops: [1, 0, 2, 0], oreoos: [1, 0, 2, 0], cornflakes: [0, 0, 3, 0],
+  cookiecrumble: [1, 0, 2, 0], chocoring: [1, 0, 2, 1], lotus: [1, 0, 2, 0], chocochip: [1, 0, 1, 1], popchoco: [1, 0, 2, 0], popmint: [0, 1, 2, 0], popstrawberry: [1, 1, 2, 0],
+  maltesers: [2, 0, 1, 0], coconut: [0, 0, 3, 0], mitsu: [1, 0, 2, 0], almond: [0, 0, 3, 0], granola: [0, 0, 3, 0], chocogranola: [1, 0, 3, 0], pigbar: [1, 0, 2, 0],
+  lemon: [0, 1, 2, 0], daije: [1, 0, 2, 0],
+  honeycomb: [3, 0, 0, 1], cheesecube: [0, 0, 0, 3], marshmallow: [2, 0, 0, 1], pistachio: [0, 0, 2, 2], nutella: [1, 0, 1, 2], brownie: [1, 0, 0, 3],
+  bobastrawberry: [1, 1, 0, 1], bobamango: [1, 1, 0, 1], oreocookie: [1, 0, 1, 1]
+};
+var TASTE_SHELL = { choco: [1, 0, 0, 1], strawberry: [1, 0, 0, 0], mango: [1, 1, 0, 0], mint: [1, 0, 0, 0] };
+var TASTE_SYRUP = { choco: [1, 0, 0, 1], condensed: [2, 0, 0, 0], caramel: [2, 0, 0, 0], peach: [1, 1, 0, 0] };
+var TASTE_AXES = [['단맛', '#E8A10C', '#FFF5DD'], ['새콤함', '#EC2F7B', '#FFE8F1'], ['바삭함', '#B8742A', '#FBF0E3'], ['꾸덕함', '#6B3A2A', '#F4ECE9']];
+var TASTE_WORD = ['거의 없게', '은은하게', '살짝', '적당히', '진하게', '가득'];
+// 높은 두 맛 조합 → 이름(8자 이내) · 한 줄 설명(24자 이내)
+var TASTE_NAME = {
+  '01': ['딸기 소다', '달콤하게 시작해서 새콤하게 끝나요'], '02': ['카라멜 팝콘', '달콤한데 씹을수록 바삭해요'], '03': ['초코 퍼지', '진하고 달콤하게, 한 입 가득'],
+  '12': ['레몬 크런치', '첫 입은 상큼하게, 끝은 오독오독'], '13': ['베리 치즈케이크', '상큼한 과일에 꾸덕한 한 스푼'], '23': ['브라우니 쿠키', '바삭하게 깨물면 꾸덕하게 녹아요']
+};
+function tasteOf(s) {
+  var sum = [0, 0, 0, 0], add = function (w) { if (w) for (var k = 0; k < 4; k++) sum[k] += w[k]; };
+  (s.pieces || []).forEach(function (id) { add(TASTE_W[id]); }); add(TASTE_SHELL[s.shell]); add(TASTE_SYRUP[s.syrup]);
+  var max = Math.max(3, Math.max.apply(null, sum));
+  var lv = sum.map(function (v) { return v ? Math.max(1, Math.min(5, Math.round(v / max * 5))) : 0; });
+  var order = [0, 1, 2, 3].sort(function (a, b) { return (sum[b] - sum[a]) || (a - b); });
+  var key = [order[0], order[1]].sort().join('');
+  return { sum: sum, lv: lv, top: order.slice(0, 2), name: TASTE_NAME[key][0], desc: TASTE_NAME[key][1] };
+}
+// 잘 어울려요: 지금 없는 토핑 중 높은 두 맛에 가장 잘 맞는 2~4개
+function tasteRecs(s, top) {
+  var have = s.pieces || [];
+  var list = ORDER.filter(function (id) { return have.indexOf(id) < 0 && TASTE_W[id]; }).map(function (id) {
+    var w = TASTE_W[id]; return { id: id, sc: w[top[0]] * 2 + w[top[1]] - (w[0] + w[1] + w[2] + w[3] - w[top[0]] - w[top[1]]) };
+  }).filter(function (x) { return x.sc >= 3; }).sort(function (a, b) { return b.sc - a.sc; });
+  var pick = [], cats = {};
+  list.forEach(function (x) { var c = TOPPINGS[x.id].cat; if (pick.length < 4 && (cats[c] || 0) < 2) { pick.push(x.id); cats[c] = (cats[c] || 0) + 1; } });
+  return pick.length >= 2 ? pick.slice(0, 3) : [];
+}
 // 실제 요아정처럼 토핑마다 컵의 한 구역(부채꼴)을 차지. 구역 수 = 지금 담긴 토핑 수라 한 종류만 담아도 한쪽에 몰리지 않음.
 var ARC_START = -110;   // 12시 조금 앞에서 시계방향
 var ARC_SPAN = 310;     // 10시 반 언저리 50°는 아이스크림이 보이게 비움
@@ -1009,7 +1110,7 @@ class Component extends DCLogic {
 
   goHome() {
     track('처음으로 돌아감', { '화면': this.state.paid ? '주문 완료' : STEP_KO[STEP_KEY[this.state.step]], '결제 후': !!this.state.paid });
-    this.setState({ step: 1, size: 1, shell: null, syrup: null, pieces: [], cat: 'fruit', modal: null, paid: false, intro: SHOW_INTRO, introOut: false, sharedView: false, fbShow: false, fbDone: false, voted: false, paying: 0, saveImg: '', orderNo: 0, upvoted: false, rating: 0, sizeTip: false, toast: false });
+    this.setState({ rName: null, rDesc: null, editing: null, resultImg: '', step: 1, size: 1, shell: null, syrup: null, pieces: [], cat: 'fruit', modal: null, paid: false, intro: SHOW_INTRO, introOut: false, sharedView: false, fbShow: false, fbDone: false, voted: false, paying: 0, saveImg: '', orderNo: 0, upvoted: false, rating: 0, sizeTip: false, toast: false });
     if (window.history && window.history.replaceState && /[?&]r=/.test(window.location.search)) window.history.replaceState(null, '', window.location.pathname);
   }
 
@@ -1056,6 +1157,24 @@ class Component extends DCLogic {
     var total = 0;
     lines.forEach(function (l) { if (l.p != null) total += l.p; });
     var fmt = function (l) { return { name: l.name, price: l.p == null ? '매장가' : won(l.p) }; };
+    var tv = tasteOf(s), tvRecs = tasteRecs(s, tv.top);
+    var tile = function (k) {
+      var a = TASTE_AXES[k], l = tv.lv[k], o = { aria: a[0] + ' 5단계 중 ' + l, bg: a[2], c: a[1], word: TASTE_WORD[l] };
+      for (var q = 1; q <= 5; q++) o['c' + q] = q <= l ? a[1] : a[1] + '26';
+      return o;
+    };
+    var commit = function () {
+      var v = (self.draft || '').trim(), u = { editing: null };
+      if (s.editing === 'name') u.rName = v ? v.slice(0, 8) : null;
+      if (s.editing === 'desc') u.rDesc = v ? v.slice(0, 24) : null;
+      track(s.editing === 'name' ? '결과 이름 바꿈' : '결과 설명 바꿈', { '글자': v });
+      self.setState(u);
+    };
+    var payPick = function (label) {
+      track('피드백 · 결제 방식', { '선택': label });
+      try { localStorage.setItem('yj_pay_fb', '1'); } catch (e) {}
+      self.setState({ paySheet: 'done' });
+    };
     var slip = lines.slice(-3).map(fmt);
 
     var STEP_NAMES = ['쉘', '토핑', '시럽', '포장'];
@@ -1214,15 +1333,29 @@ class Component extends DCLogic {
       next: function () {
         if (s.step < 4) self.setState({ step: s.step + 1 });
         else if (s.step === 4) { self.setState({ step: 5 }); }
-        else { if (s.paying) return; self.setState({ paying: 1 }); soundPack(); setTimeout(function () { self.setState({ paying: 2 }); }, 1100); setTimeout(function () { self.setState({ paid: true, paying: 3, fbShow: true, fbDone: false }); soundPrint(); }, 1600); if (window.yjPrepRecipe) window.yjPrepRecipe({ size: s.size, shell: s.shell, syrup: s.syrup, pieces: s.pieces.slice(), total: total, lines: lines.map(fmt) }); track('결제하기 클릭', { '합계': total, '사이즈': sizeKo(s.size), '쉘': koName(SHELLS, s.shell), '시럽': s.syrup ? koName(SYRUPS, s.syrup) : '없음', '토핑': s.pieces.map(function (id) { return TOPPINGS[id].name; }), '토핑 개수': s.pieces.length }); }
+        else { if (s.paying) return; self.setState({ paying: 1 }); soundPack(); setTimeout(function () { self.setState({ paying: 2 }); }, 1100); setTimeout(function () { self.setState({ paid: true, paying: 3, fbShow: true, fbDone: false }); setTimeout(function () { var seen = false; try { seen = localStorage.getItem('yj_pay_fb') === '1'; } catch (e) {} if (!seen && self.state.paid && self.state.paySheet !== 'done') self.setState({ paySheet: 'open' }); }, 1600); soundPrint(); }, 1600); if (window.yjPrepRecipe) window.yjPrepRecipe({ size: s.size, shell: s.shell, syrup: s.syrup, pieces: s.pieces.slice(), total: total, lines: lines.map(fmt) }); track('결제하기 클릭', { '합계': total, '사이즈': sizeKo(s.size), '쉘': koName(SHELLS, s.shell), '시럽': s.syrup ? koName(SYRUPS, s.syrup) : '없음', '토핑': s.pieces.map(function (id) { return TOPPINGS[id].name; }), '토핑 개수': s.pieces.length }); }
       },
       nextLabel: s.step === 4 ? '포장하기' : (packed ? '결제하기 · ' + won(total) + '원' : NEXT[s.step]),
       dragging: !!(drag && this.d), ghost: ghost,
       hasModal: !!s.modal, modal: modal, sizeOpts: sizeOpts,
       paid: !!s.paid, receiptLines: lines.map(fmt),
+      resultImg: s.paid && s.resultImg ? s.resultImg : '',
+      rName: (s.rName != null ? s.rName : tv.name), rDesc: (s.rDesc != null ? s.rDesc : tv.desc),
+      nameAria: '조합 이름 바꾸기, 지금 이름 ' + (s.rName != null ? s.rName : tv.name), descAria: '한 줄 설명 바꾸기, 지금 설명 ' + (s.rDesc != null ? s.rDesc : tv.desc),
+      editName: s.editing === 'name', showName: s.editing !== 'name', editDesc: s.editing === 'desc', showDesc: s.editing !== 'desc',
+      startName: function () { self.draft = s.rName != null ? s.rName : tv.name; self.setState({ editing: 'name' }); setTimeout(function () { var e = document.querySelector('.yj-edit'); if (e) { e.focus(); e.select(); } }, 30); },
+      startDesc: function () { self.draft = s.rDesc != null ? s.rDesc : tv.desc; self.setState({ editing: 'desc' }); setTimeout(function () { var e = document.querySelector('.yj-edit'); if (e) { e.focus(); e.select(); } }, 30); },
+      nameInput: function (e) { self.draft = e.target.value.slice(0, 8); },
+      descInput: function (e) { self.draft = e.target.value.slice(0, 24); },
+      editKey: function (e) { if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') self.setState({ editing: null }); },
+      editDone: function () { commit(); },
+      t0: tile(0), t1: tile(1), t2: tile(2), t3: tile(3),
+      recs: tvRecs.map(function (id) { return { name: TOPPINGS[id].name, src: TOPPINGS[id].src }; }), hasRecs: tvRecs.length >= 2,
+      paySheet: s.paid && s.paySheet === 'open',
+      payGood: function () { payPick('구매에 도움돼요'); }, payBad: function () { payPick('기존 방식이 나아요'); },
       intro: !!s.intro, introCls: s.introOut ? 'yj-intro-out' : 'yj-intro-in',
       startOrder: function () { if (s.introOut) return; soundStart(); self.setState({ introOut: true, entering: true, step: 1 }); track('주문 시작 클릭', {}); setTimeout(function () { self.setState({ intro: false, introOut: false }); }, 620); setTimeout(function () { self.setState({ entering: false }); }, 1300); },
-      rootCls: s.entering ? 'entering' : '',
+      rootCls: (s.entering ? 'entering' : '') + (s.paid ? ' is-paid' : ''),
       soundOn: s.soundOn !== false, soundOff: s.soundOn === false, soundPressed: s.soundOn !== false ? 'true' : 'false', soundLabel: s.soundOn !== false ? '소리 끄기' : '소리 켜기',
       toggleSound: function () { var on = s.soundOn === false; track(on ? '소리 켜기' : '소리 끄기', {}); SND.on = on; self.setState({ soundOn: on }); },
       formText: self.formText || '',
@@ -1238,7 +1371,7 @@ class Component extends DCLogic {
       saveImage: function () { track('이미지 저장 버튼 클릭', {}); if (window.yjSaveImage) window.yjSaveImage(); },
       shareRecipe: function () { track('레시피 공유 버튼 클릭', { '합계': total }); if (window.yjShareRecipe) window.yjShareRecipe({ size: s.size, shell: s.shell, syrup: s.syrup, pieces: s.pieces.slice(), total: total, lines: lines.map(fmt) }); },
       shareApp: function () { track('메인 공유 버튼 클릭', {}); if (window.yjShareApp) window.yjShareApp(); },
-      makeMine: function () { track('공유받은 레시피 · 나도 만들어보기 클릭', {}); self.goHome(); },
+      makeMine: function () { track('공유받은 레시피 · 나도 만들어보기 클릭', {}); self.setState({ paid: false, sharedView: false, step: 3, paying: 0, editing: null, paySheet: 'done' }); },
       restart: function () { self.goHome(); }
     };
   }
@@ -1331,7 +1464,7 @@ window.yjShareApp = function () {
 // 레시피 → 링크 (?r=)
 function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
-function recipeCode(r) { var d = { z: r.size, s: r.shell, p: r.pieces, y: r.syrup }; if (r.n) d.n = r.n; return b64u(JSON.stringify(d)); }
+function recipeCode(r) { var d = { z: r.size, s: r.shell, p: r.pieces, y: r.syrup }; if (r.n) d.n = r.n; if (comp && comp.state.rName) d.nm = String(comp.state.rName).slice(0, 8); if (comp && comp.state.rDesc) d.ds = String(comp.state.rDesc).slice(0, 24); return b64u(JSON.stringify(d)); }
 // 공유 링크는 /r/<코드>: 이 주소의 OG 이미지가 내가 만든 레시피 썸네일이라 카톡엔 미리보기 카드 하나만 뜬다
 function recipeUrl(r) { return SITE + '/r/' + recipeCode(r); }
 function loadImg(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
@@ -1416,79 +1549,94 @@ function paleGingham(g, W, H) {
   }
 }
 function toBlob(c) { return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); }); }
-function composeSave() {                      // 저장 이미지: 레이스 접시 + 주문서 전체 (세로로 길게)
-  var v = comp.renderVals(), lines = v.receiptLines || [], total = v.totalText || '';
-  var F = '"Pretendard Variable", Pretendard, sans-serif', PINK = '#E5007A', INK = '#231B18', SUB = '#6E6A73';
-  var SIDE = sideItems().length;   // 미니 컵이 있으면 접시를 오른쪽으로, 미니 컵은 접시 왼쪽 아래
-  var W = 1080, PS = SIDE ? 640 : 720, PT = 64, PX = SIDE ? W / 2 + 70 : W / 2, RW = 744, RX = (W - RW) / 2, RT = PT + (SIDE ? 765 : PS + 24), PAD = 48, ROW = 78;
-  var RB = RT + 44 + 66 + 6 + 12 + lines.length * ROW + 24 + 78 + PAD, ZZ = 21, H = RB + ZZ + 140;
-  var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
-  paleGingham(g, W, H);
-  var CY = PT + PS / 2, PR = PS / 2;
-  return drawPlate(g, PX, CY, PS).then(function () {
-    return drawSide(g, [{ cx: PX - 0.78 * PR, cy: CY + 0.96 * PR, s: 0.71 * PR }, { cx: PX - 1.36 * PR, cy: CY + 0.26 * PR, s: 0.71 * PR }, { cx: PX + 1.05 * PR, cy: CY + 0.95 * PR, s: 0.62 * PR }]);
-  }).then(function () {
-    // 주문서 종이 (아래 톱니)
-    g.save(); g.shadowColor = 'rgba(70,6,34,0.18)'; g.shadowBlur = 30; g.shadowOffsetX = 12; g.shadowOffsetY = 20; g.fillStyle = '#FFFFFF';
-    g.beginPath(); g.moveTo(RX, RT); g.lineTo(RX + RW, RT); g.lineTo(RX + RW, RB);
-    for (var x = RX + RW, t = 0; x > RX; x -= 12, t++) g.lineTo(Math.max(RX, x - 12), t % 2 ? RB : RB + ZZ);
-    g.lineTo(RX, RB); g.closePath(); g.fill(); g.restore();
-    var L = RX + PAD, R = RX + RW - PAD, y = RT + 44;
-    g.fillStyle = PINK; g.font = '800 48px ' + F; g.textAlign = 'left'; g.fillText('주문서', L, y + 46);
-    g.font = '700 36px ' + F; g.textAlign = 'right'; g.fillText(v.orderNoText || '', R, y + 46);
-    g.fillRect(L, y + 66, R - L, 6); y += 66 + 6 + 12;
-    g.setLineDash([9, 6]); g.lineWidth = 2; g.strokeStyle = '#E8DDE2';
-    lines.forEach(function (l) {
-      g.fillStyle = SUB; g.font = '400 39px ' + F; g.textAlign = 'right'; g.fillText(l.price, R, y + 52);
-      var pw = g.measureText(l.price).width;
-      g.fillStyle = INK; g.font = '600 39px ' + F; g.textAlign = 'left';
-      var name = l.name; while (g.measureText(name).width > R - L - pw - 32 && name.length > 2) name = name.slice(0, -1); if (name !== l.name) name += '…';
-      g.fillText(name, L, y + 52);
-      g.beginPath(); g.moveTo(L, y + ROW - 1); g.lineTo(R, y + ROW - 1); g.stroke();
-      y += ROW;
+var TASTE_ICON = ["<path d=\"M9.5 13 3.5 9.5 4.5 16 3.5 22.5 9.5 19Z\" fill=\"#F7C964\" stroke=\"#DDA02C\" stroke-width=\"1.6\"/><path d=\"M22.5 13 28.5 9.5 27.5 16 28.5 22.5 22.5 19Z\" fill=\"#F7C964\" stroke=\"#DDA02C\" stroke-width=\"1.6\"/><circle cx=\"16\" cy=\"16\" r=\"7.5\" fill=\"#FBD978\" stroke=\"#DDA02C\" stroke-width=\"1.8\"/><path d=\"M12.6 14a4 4 0 0 1 2.8-2.6\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.6\"/><path d=\"M25.5 1.8l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9Z\" fill=\"#DDA02C\"/>", "<path d=\"M4 11.5A12 12 0 0 0 24.5 24Z\" fill=\"#F7C6CD\" stroke=\"#DB5672\" stroke-width=\"2\"/><path d=\"M7.6 13.5A8.6 8.6 0 0 0 21.6 21.6Z\" fill=\"#F2A4B0\"/><path d=\"M14.4 17.8 9.8 19.6M14.4 17.8 13.4 23M14.4 17.8 18 22.6\" stroke=\"#FBE3E6\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M23.5 3.5v4.2M26.8 8.4l3-2M26.8 11.8h3.4\" stroke=\"#DB5672\" stroke-width=\"2\" fill=\"none\"/>", "<g transform=\"rotate(-14 16.5 16)\"><rect x=\"9\" y=\"8.5\" width=\"15\" height=\"15\" rx=\"3.2\" fill=\"#F1DCBF\" stroke=\"#B5742E\" stroke-width=\"2\"/><circle cx=\"13\" cy=\"12.7\" r=\"1.05\" fill=\"#B5742E\"/><circle cx=\"20\" cy=\"12.7\" r=\"1.05\" fill=\"#B5742E\"/><circle cx=\"16.5\" cy=\"16\" r=\"1.05\" fill=\"#B5742E\"/><circle cx=\"13\" cy=\"19.3\" r=\"1.05\" fill=\"#B5742E\"/><circle cx=\"20\" cy=\"19.3\" r=\"1.05\" fill=\"#B5742E\"/></g><path d=\"M2.5 12.5l3.2 1.2M2.8 18.5l3-1.3M26.5 20.6l3-1.1M26.4 23.8l3 1.4\" stroke=\"#8C5A2B\" stroke-width=\"1.8\" fill=\"none\"/>", "<path d=\"M20.5 19.4 29 14.2\" stroke=\"#8C5A3C\" stroke-width=\"3.4\" fill=\"none\"/><ellipse cx=\"13\" cy=\"21\" rx=\"9.2\" ry=\"6.2\" fill=\"#B78463\" stroke=\"#8C5A3C\" stroke-width=\"1.8\"/><path d=\"M5.6 20.2c2.6-4.6 10.6-5.4 14.6-1.1-3 3.3-11.4 3.4-14.6 1.1Z\" fill=\"#F6EADB\"/><path d=\"M8.5 9.5l1.2 3M13 7.2v3.2M17.5 9.5l-1.2 3\" stroke=\"#8C5A3C\" stroke-width=\"1.8\" fill=\"none\"/>"];
+function tasteIcon(k) { return loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 32 32" stroke-linecap="round" stroke-linejoin="round">' + TASTE_ICON[k] + '</svg>')); }
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// 결과 카드 안 아이스크림: 화면의 컵(뚜껑 빼고)을 투명 바탕에 그대로 옮겨 그림
+function cupOnly(size) {
+  var data = cupItems(); if (!data) return Promise.resolve(null);
+  return Promise.all(data.items.map(function (it) { return loadImg(it.src); })).then(function (imgs) {
+    var c = document.createElement('canvas'); c.width = c.height = size; var g = c.getContext('2d');
+    var S = size / data.rect.width, oy = (size - data.rect.height * S) / 2;
+    data.items.forEach(function (it, i) {
+      var im = imgs[i]; if (!im) return;
+      var w = it.w * S, h = it.h * S, x = it.x * S, y = oy + it.y * S;
+      if (!it.piece) { var a = im.naturalWidth / im.naturalHeight, bw = w, bh = h; if (a > w / h) bh = w / a; else bw = h * a; x += (w - bw) / 2; y += (h - bh) / 2; w = bw; h = bh; }
+      g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(it.rot * Math.PI / 180); g.drawImage(it.syrup ? maskSyrup(im) : im, -w / 2, -h / 2, w, h); g.restore();
     });
-    g.setLineDash([]); y += 24;
-    g.fillStyle = INK; g.font = '700 42px ' + F; g.textAlign = 'left'; g.fillText('합계', L, y + 56);
-    g.font = '800 60px ' + F; g.textAlign = 'right'; g.fillText(total, R, y + 58);
-    // 결제 완료 도장
-    // 이름과 가격 사이 빈자리, 살짝 삐뚤게
-    g.save(); g.translate(RX + RW * 0.58, RB - 120 - 93); g.rotate(-14 * Math.PI / 180); g.globalAlpha = 0.88;
-    g.strokeStyle = PINK; g.lineWidth = 7.5; g.beginPath(); g.arc(0, 0, 89, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = PINK; g.font = '800 36px ' + F; g.textAlign = 'center'; g.fillText('결제', 0, -6); g.fillText('완료', 0, 40); g.restore();
-    g.fillStyle = 'rgba(176,48,110,0.7)'; g.font = '600 30px ' + F; g.textAlign = 'center'; g.fillText('yoajung-ten.vercel.app', W / 2, RB + ZZ + 84);
-    g.textAlign = 'left';
+    return c;
+  });
+}
+function resultText() { var v = comp.renderVals(); return { name: v.rName, desc: v.rDesc, lines: v.receiptLines || [], total: v.totalText, t: [v.t0, v.t1, v.t2, v.t3] }; }
+// 저장 이미지 9:16 (디자인 시스템 v0.6 · 저장 이미지 보드): 아이스크림 → 이름·설명 → 맛 4칸 → 절취선 → 주문서·합계, 주소는 맨 아래
+function composeSave() {
+  var R = resultText(), F = '"Pretendard Variable", Pretendard, sans-serif', PINK = '#E5007A', INK = '#231B18', SUB = '#6E6A73';
+  var W = 1080, H = 1920, K = W / 393;
+  var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+  g.fillStyle = PINK; g.fillRect(0, 0, W, H);
+  var rows = R.lines.length > 9 ? R.lines.slice(0, 8) : R.lines, more = R.lines.length - rows.length;
+  var X = 20 * K, Y = 16 * K, CW = 353 * K, P = 20 * K;
+  var plateY = Y + P, nameY = plateY + 128 * K + 12 * K, tileY = nameY + 36 * K + 4 * K + 20 * K + 16 * K, perfY = tileY + 92 * K + 18 * K;
+  var listY = perfY + 16 * K + 18 * K + 10 * K, rowH = 22 * K, totY = listY + (rows.length + (more ? 1 : 0)) * rowH + 10 * K;
+  var CH = totY + 36 * K + P - Y;
+  return Promise.all([doilyImg(), cupOnly(400), tasteIcon(0), tasteIcon(1), tasteIcon(2), tasteIcon(3)]).then(function (a) {
+    g.save(); g.shadowColor = 'rgba(70,6,34,0.22)'; g.shadowBlur = 24 * K; g.shadowOffsetX = 6 * K; g.shadowOffsetY = 10 * K; g.fillStyle = '#FFFFFF'; rr(g, X, Y, CW, CH, 28 * K); g.fill(); g.restore();
+    var cx = W / 2, ps = 128 * K;
+    if (a[0]) { g.save(); g.shadowColor = 'rgba(120,20,70,0.14)'; g.shadowBlur = 10 * K; g.shadowOffsetY = 8 * K; g.drawImage(a[0], cx - ps / 2, plateY, ps, ps); g.restore(); }
+    if (a[1]) g.drawImage(a[1], cx - 50 * K, plateY + 14 * K, 100 * K, 100 * K);
+    g.textAlign = 'center'; g.fillStyle = INK; g.font = '800 ' + 28 * K + 'px ' + F; g.fillText(R.name, cx, nameY + 28 * K);
+    g.fillStyle = SUB; g.font = '500 ' + 14 * K + 'px ' + F; g.fillText(R.desc, cx, nameY + 36 * K + 4 * K + 15 * K);
+    var tw = (CW - 2 * P - 18 * K) / 4;
+    R.t.forEach(function (t, k) {
+      var tx = X + P + k * (tw + 6 * K);
+      g.fillStyle = t.bg; rr(g, tx, tileY, tw, 92 * K, 14 * K); g.fill();
+      if (a[2 + k]) g.drawImage(a[2 + k], tx + tw / 2 - 13 * K, tileY + 10 * K, 26 * K, 26 * K);
+      g.fillStyle = INK; g.font = '800 ' + 13 * K + 'px ' + F; g.fillText(['단맛', '새콤함', '바삭함', '꾸덕함'][k], tx + tw / 2, tileY + 56 * K);
+      var bw = (tw - 16 * K - 8 * K) / 5;
+      for (var q = 1; q <= 5; q++) { g.fillStyle = t['c' + q]; rr(g, tx + 8 * K + (q - 1) * (bw + 2 * K), tileY + 76 * K, bw, 6 * K, 3 * K); g.fill(); }
+    });
+    g.strokeStyle = 'rgba(229,0,122,0.28)'; g.lineWidth = 2 * K; g.setLineDash([6 * K, 5 * K]); g.beginPath(); g.moveTo(X, perfY); g.lineTo(X + CW, perfY); g.stroke(); g.setLineDash([]);
+    g.fillStyle = PINK; g.beginPath(); g.arc(X, perfY, 9 * K, 0, Math.PI * 2); g.arc(X + CW, perfY, 9 * K, 0, Math.PI * 2); g.fill();
+    g.textAlign = 'left'; g.font = '800 ' + 14 * K + 'px ' + F; g.fillText('주문서', X + P, perfY + 16 * K + 14 * K);
+    rows.forEach(function (l, i) {
+      var y = listY + i * rowH + 14 * K;
+      g.textAlign = 'left'; g.fillStyle = INK; g.font = '600 ' + 13 * K + 'px ' + F; g.fillText(l.name, X + P, y);
+      g.textAlign = 'right'; g.fillStyle = SUB; g.fillText(l.price, X + CW - P, y);
+    });
+    if (more) { g.textAlign = 'left'; g.fillStyle = SUB; g.font = '600 ' + 13 * K + 'px ' + F; g.fillText('외 ' + more + '개', X + P, listY + rows.length * rowH + 14 * K); }
+    g.fillStyle = 'rgba(110,106,115,0.2)'; g.fillRect(X + P, totY, CW - 2 * P, 1 * K);
+    g.textAlign = 'left'; g.fillStyle = INK; g.font = '700 ' + 14 * K + 'px ' + F; g.fillText('합계', X + P, totY + 26 * K);
+    g.textAlign = 'right'; g.font = '800 ' + 20 * K + 'px ' + F; g.fillText(R.total, X + CW - P, totY + 28 * K);
+    g.textAlign = 'center'; g.fillStyle = '#FFFFFF'; g.font = '700 ' + 14 * K + 'px ' + F; g.fillText('yoajung-ten.vercel.app', cx, H - 24 * K - 6 * K);
     return toBlob(c);
   });
 }
-// 공유 썸네일 1200×630: 왼쪽에 아래로 빠져나가는 주문서 종이(주문서 + 번호, 재료 4줄 + 외 N개, 합계), 오른쪽 레이스 접시
+// 링크 미리보기 1200×630 (결과 OG 보드): 이름·설명 + 대표 토핑 사진(최대 4개, 나머지는 '외 N개 토핑') + 합계, 오른쪽 접시 위 아이스크림
 function composeRecipe(r) {
+  var R = resultText(), F = '"Pretendard Variable", Pretendard, sans-serif', PINK = '#E5007A', INK = '#231B18', SUB = '#6E6A73';
   var c = document.createElement('canvas'); c.width = 1200; c.height = 630; var g = c.getContext('2d');
-  var n = r.n || comp.state.orderNo || 0, no = n ? 'No.' + String(n).padStart(4, '0') : '';
   paleGingham(g, 1200, 630);
-  // 배치는 캔버스 'OG 편집' 보드에서 사용자가 맞춘 값 (레이스 593, 아이스크림 401, 미니 컵 155)
-  return drawPlate(g, 991.5, 307.5, 593, { cx: 999.5, cy: 315, w: 401 }).then(function () {
-    return drawSide(g, [{ cx: 809.5, cy: 507.5, s: 155 }, { cx: 707.5, cy: 372.5, s: 155 }, { cx: 1120, cy: 92, s: 130 }]);
-  }).then(function () {
-    var F = '"Pretendard Variable", Pretendard, sans-serif', PINK = '#E5007A', INK = '#231B18', SUB = '#6E6A73';
-    var X = 64, Y = 72, PW = 520, L = X + 44, R = X + PW - 44;
-    g.save(); g.shadowColor = 'rgba(70,6,34,0.16)'; g.shadowBlur = 28; g.shadowOffsetX = 10; g.shadowOffsetY = 16;
-    g.fillStyle = '#FFFFFF'; g.fillRect(X, Y, PW, 630 - Y + 40); g.restore();
-    g.fillStyle = PINK; g.font = '800 40px ' + F; g.textAlign = 'left'; g.fillText('주문서', L, Y + 78);
-    g.font = '700 32px ' + F; g.textAlign = 'right'; g.fillText(no, R, Y + 78);
-    g.fillRect(L, Y + 98, R - L, 4);
-    var rows = r.lines.length <= 4 ? r.lines : r.lines.slice(0, 4), more = r.lines.length - rows.length, y = Y + 104;
-    rows.forEach(function (l) {
-      g.fillStyle = SUB; g.font = '600 36px ' + F; g.textAlign = 'right'; g.fillText(l.price, R, y + 52);
-      var pw = g.measureText(l.price).width;
-      g.fillStyle = INK; g.font = '700 38px ' + F; g.textAlign = 'left';
-      var name = l.name; while (g.measureText(name).width > R - L - pw - 28 && name.length > 2) name = name.slice(0, -1); if (name !== l.name) name += '…';
-      g.fillText(name, L, y + 52); y += 60;
+  var tops = (comp.state.pieces || []).map(function (id) { return TOPPINGS[id]; }).filter(Boolean), show = tops.slice(0, 4), more = tops.length - show.length;
+  return Promise.all([doilyImg(), cupOnly(720)].concat(show.map(function (t) { return loadImg(t.src); }))).then(function (a) {
+    if (a[0]) { g.save(); g.shadowColor = 'rgba(35,27,24,0.16)'; g.shadowBlur = 14; g.shadowOffsetX = 8; g.shadowOffsetY = 16; g.drawImage(a[0], 676, 40, 550, 550); g.restore(); }
+    if (a[1]) g.drawImage(a[1], 791, 155, 320, 320);
+    g.save(); g.shadowColor = 'rgba(70,6,34,0.14)'; g.shadowBlur = 28; g.shadowOffsetX = 10; g.shadowOffsetY = 16; g.fillStyle = '#FFFFFF'; rr(g, 56, 40, 590, 550, 32); g.fill(); g.restore();
+    var L = 100, Rt = 602;
+    g.textAlign = 'left'; g.fillStyle = INK; g.font = '800 76px ' + F; g.fillText(R.name, L, 80 + 70);
+    g.fillStyle = SUB; g.font = '600 30px ' + F; g.fillText(R.desc, L, 172 + 30);
+    g.strokeStyle = 'rgba(229,0,122,0.3)'; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.moveTo(L, 244); g.lineTo(Rt, 244); g.stroke(); g.setLineDash([]);
+    var slot = (Rt - L) / 4;
+    show.forEach(function (t, i) {
+      var cx = L + slot * i + slot / 2;
+      g.fillStyle = '#FFF4F9'; g.beginPath(); g.arc(cx, 268 + 48, 48, 0, Math.PI * 2); g.fill();
+      var im = a[2 + i]; if (im) g.drawImage(im, cx - 40, 268 + 8, 80, 80);
+      g.textAlign = 'center'; g.fillStyle = INK; g.font = '700 26px ' + F;
+      var nm = t.name; while (g.measureText(nm).width > slot - 8 && nm.length > 2) nm = nm.slice(0, -1); if (nm !== t.name) nm += '…';
+      g.fillText(nm, cx, 268 + 96 + 10 + 26);
     });
-    if (more > 0) { g.fillStyle = SUB; g.font = '600 32px ' + F; g.textAlign = 'left'; g.fillText('외 ' + more + '개', L, y + 40); }
-    var ty = 548;
-    g.fillStyle = '#E8DDE2'; g.fillRect(L, ty - 66, R - L, 3);
-    g.fillStyle = INK; g.font = '700 36px ' + F; g.textAlign = 'left'; g.fillText('합계', L, ty);
-    g.fillStyle = PINK; g.font = '800 62px ' + F; g.textAlign = 'right'; g.fillText(r.total.toLocaleString('ko-KR') + '원', R, ty + 4); g.textAlign = 'left';
+    var base = more > 0 ? '외 ' + more + '개 토핑' : (R.lines[0] ? R.lines[0].name : '') + (R.lines[1] && comp.state.shell ? ' · ' + R.lines[1].name : '');
+    g.textAlign = 'left'; g.fillStyle = SUB; g.font = '700 26px ' + F; g.fillText(base, L, 550);
+    g.textAlign = 'right'; g.fillStyle = PINK; g.font = '800 52px ' + F; g.fillText(R.total, Rt, 552);
     return toBlob(c);
   });
 }
@@ -1496,59 +1644,33 @@ function composeRecipe(r) {
 var _saving = false, _saveBlob = null;
 // '이미지 저장' 버튼: 폰은 공유 시트(사진에 저장), 그 외는 파일 다운로드
 window.yjSaveImage = function () {
+  var name = 'yoajung-recipe.png';
   var give = function (b) {
-    var name = 'yoajung-icecream.png', f = null;
-    try { f = new File([b], name, { type: 'image/png' }); } catch (e) {}
-    var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-    if (coarse && f && navigator.canShare && navigator.canShare({ files: [f] })) {
-      return navigator.share({ files: [f] }).then(function () { sendEvent('이미지 저장 완료', { '방법': '공유창(사진에 저장)' }); }, function () {});
+    var f = null; try { f = new File([b], name, { type: 'image/png' }); } catch (e) {}
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      return navigator.share({ files: [f] }).then(function () { sendEvent('이미지 저장 완료', { '방법': '공유창' }); }, function () {});
     }
     var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     yjToast('이미지를 저장했어요'); sendEvent('이미지 저장 완료', { '방법': '파일 다운로드' });
   };
-  // 미리보기 팝업: 이미지를 먼저 보여주고 '이미지 저장'을 누르면 저장 (폰은 꾹 눌러 저장도 가능)
-  var prev = document.getElementById('yj-save-preview'); if (prev) prev.remove();
-  var F = '"Pretendard Variable",Pretendard,sans-serif';
-  var ov = document.createElement('div'); ov.id = 'yj-save-preview';
-  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '저장할 이미지 미리보기');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;background:rgba(35,27,24,0.62);font-family:' + F + ';opacity:0;transition:opacity .2s ease';
-  ov.innerHTML = '<div style="width:100%;max-width:360px;max-height:100%;display:flex;flex-direction:column;background:#FFFFFF;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(35,27,24,0.28);transform:translateY(12px);transition:transform .25s cubic-bezier(.2,.8,.3,1)">'
-    + '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px 20px"><p style="margin:0;font-size:17px;line-height:24px;font-weight:800;color:#231B18">이미지 미리보기</p>'
-    + '<button type="button" data-close aria-label="닫기" style="width:36px;height:36px;border:0;border-radius:999px;background:#F4EFEC;color:#231B18;font-size:18px;line-height:1;cursor:pointer">✕</button></div>'
-    + '<div style="flex:1;min-height:0;overflow-y:auto;padding:0 16px;-webkit-overflow-scrolling:touch"><div data-box style="border-radius:12px;overflow:hidden;background:#FFF7FB;min-height:240px;display:flex;align-items:center;justify-content:center">'
-    + '<p data-wait style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:#6E6A73">이미지를 만드는 중이에요</p></div></div>'
-    + '<p data-hint style="margin:10px 20px 0;font-size:12px;line-height:16px;font-weight:500;color:#6E6A73;text-align:center;display:none">이미지를 꾹 눌러서 저장할 수도 있어요</p>'
-    + '<div style="display:flex;gap:8px;padding:12px 16px 16px"><button type="button" data-close style="flex:none;width:96px;height:52px;border:0;border-radius:999px;background:#FFE3EF;color:#E5007A;font:700 16px/24px ' + F + ';cursor:pointer">닫기</button>'
-    + '<button type="button" data-save disabled style="flex:1;height:52px;border:0;border-radius:999px;background:#E5007A;color:#FFFFFF;font:700 16px/24px ' + F + ';cursor:pointer;opacity:.5">이미지 저장</button></div></div>';
-  document.body.appendChild(ov);
-  var card = ov.firstChild, saveBtn = ov.querySelector('[data-save]'), blob = null;
-  requestAnimationFrame(function () { ov.style.opacity = '1'; card.style.transform = 'none'; });
-  var close = function () { document.removeEventListener('keydown', onKey); ov.style.opacity = '0'; setTimeout(function () { ov.remove(); }, 200); };
-  var onKey = function (e) { if (e.key === 'Escape') close(); };
-  document.addEventListener('keydown', onKey);
-  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-close]')) close(); });
-  saveBtn.addEventListener('click', function () { if (blob) give(blob); });
-  var show = function (b) {
-    blob = b; var box = ov.querySelector('[data-box]'), img = new Image();
-    img.alt = '저장할 이미지'; img.src = URL.createObjectURL(b);
-    img.style.cssText = 'display:block;width:100%;height:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto';
-    box.innerHTML = ''; box.style.minHeight = '0'; box.appendChild(img);
-    saveBtn.disabled = false; saveBtn.style.opacity = '1'; saveBtn.focus({ preventScroll: true });
-    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) ov.querySelector('[data-hint]').style.display = 'block';
-    sendEvent('이미지 미리보기 열림', {});
-  };
-  if (_saveBlob) return show(_saveBlob);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(composeSave).then(function (b) { if (b) { _saveBlob = b; if (document.body.contains(ov)) show(b); } });
+  if (_saveBlob && _saveKey === saveKey()) return give(_saveBlob);
+  yjToast('이미지를 만드는 중이에요');
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(composeSave).then(function (b) { if (b) { _saveBlob = b; _saveKey = saveKey(); give(b); } }, function () { yjToast('이미지를 만들지 못했어요. 다시 눌러 주세요'); });
 };
+var _saveKey = '';
+function saveKey() { var v = comp.renderVals(); return v.rName + '|' + v.rDesc + '|' + (comp.state.pieces || []).join(','); }
+var _resulting = false;
 function maybeMakeSave() {
-  var s = comp.state; if (!s.paid) _saveBlob = null;
-  if (!s.paid || s.saveImg || _saving) return;
+  var st = comp.state; if (!st.paid) { _saveBlob = null; _saveKey = ''; return; }
+  if (!st.resultImg && !_resulting) {
+    _resulting = true;
+    setTimeout(function () { cupOnly(384).then(function (c) { _resulting = false; if (c && comp.state.paid) comp.setState({ resultImg: c.toDataURL('image/png') }); }, function () { _resulting = false; }); }, 300);
+  }
+  if (_saving || (_saveBlob && _saveKey === saveKey())) return;
   _saving = true;
   setTimeout(function () {
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(composeSave).then(function (b) {
-      _saving = false; if (b && comp.state.paid) { _saveBlob = b; comp.setState({ saveImg: URL.createObjectURL(b) }); }
-    }, function () { _saving = false; });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(composeSave).then(function (b) { _saving = false; if (b && comp.state.paid) { _saveBlob = b; _saveKey = saveKey(); } }, function () { _saving = false; });
   }, 1400);
 }
 // 결제 완료 화면이 뜨면 미리 썸네일을 그려 서버에 올려 둔다(공유 버튼을 누를 땐 이미 준비돼 있게)
@@ -1573,10 +1695,13 @@ function prepRecipe(r) {
 // 이미지 파일은 따로 보내지 않고 링크만 보낸다(썸네일은 링크 미리보기로 보임)
 window.yjShareRecipe = function (r) {
   r.n = comp.state.orderNo || 0;
-  var url = recipeUrl(r);
+  var R = resultText(), url = recipeUrl(r);
+  var tops = (r.pieces || []).map(function (id) { return TOPPINGS[id] && TOPPINGS[id].name; }).filter(Boolean).join(' · ');
+  var text = R.name + ' — ' + R.desc + (tops ? '\n' + tops : '') + '\n' + url;
   prepRecipe(r);
-  if (navigator.share) return navigator.share({ title: '요거트 아이스크림 만들기', url: url }).then(function () { sendEvent('레시피 공유 완료', { '방법': '공유창' }); }, function () {});
-  copyText(url).then(function () { yjToast('레시피 링크를 복사했어요'); sendEvent('레시피 공유 완료', { '방법': '링크 복사' }); }, function () { yjToast('링크: ' + url); });
+  copyText(text).then(function () {}, function () {});
+  if (navigator.share) return navigator.share({ title: R.name, text: R.name + ' — ' + R.desc, url: url }).then(function () { sendEvent('레시피 공유 완료', { '방법': '공유창' }); }, function () { yjToast('링크와 설명을 복사했어요'); });
+  yjToast('링크와 설명을 복사했어요'); sendEvent('레시피 공유 완료', { '방법': '복사' });
 };
 // 레시피 링크로 들어오면: 시럽까지 뿌린 완성본(뚜껑 덮기 직전)을 보여줌
 function readRecipe() {
@@ -1585,7 +1710,7 @@ function readRecipe() {
     var d = JSON.parse(unb64u(m[1])), ok = function (list, id) { return list.some(function (x) { return x.id === id; }); };
     var size = [1, 2, 3, 4].indexOf(+d.z) >= 0 ? +d.z : 1;
     var pieces = (d.p || []).filter(function (id, i, a) { return TOPPINGS[id] && a.indexOf(id) === i; }).slice(0, MAX_TOPPINGS[size]);
-    return { intro: false, step: 4, size: size, shell: ok(SHELLS, d.s) ? d.s : null, syrup: ok(SYRUPS, d.y) ? d.y : null, pieces: pieces, sharedView: true };
+    return { intro: false, step: 5, size: size, shell: ok(SHELLS, d.s) ? d.s : null, syrup: ok(SYRUPS, d.y) ? d.y : null, pieces: pieces, sharedView: true, paid: true, paying: 3, orderNo: +d.n || 0, rName: d.nm ? String(d.nm).slice(0, 8) : null, rDesc: d.ds ? String(d.ds).slice(0, 24) : null };
   } catch (e) { return null; }
 }
 // 단계 이동·머문 시간·이탈 지점 기록
@@ -1605,7 +1730,7 @@ var _edgeBg = '';
 function edgeColor(s) { return s.paid ? '#E5007A' : s.intro ? '#FCE4EF' : '#ECE9E5'; }
 var _tv = trackView; trackView = function () {
   var s = comp.state, eb = edgeColor(s);
-  if (eb !== _edgeBg) { _edgeBg = eb; document.body.style.background = eb; var vp = document.getElementById('yj-viewport'); if (vp) vp.style.background = eb; }
+  if (eb !== _edgeBg) { _edgeBg = eb; document.body.style.background = eb; var vp = document.getElementById('yj-viewport'); var stg = document.getElementById('yj-stage'); if (stg) stg.style.background = eb; if (vp) vp.style.background = eb; }
   if ((s.paying || s.paid) && !s.sharedView) orderReady(); else if (!s.paying && !s.paid) _orderReq = null;
   _tv(); maybeMakeSave();
 };
