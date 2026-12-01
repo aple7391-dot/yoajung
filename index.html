@@ -40,6 +40,9 @@ html,body{margin:0;height:100%;background:#E9E6E2;overflow:hidden;-webkit-tap-hi
 .yj-e-sheet>*{margin-left:var(--cx)}
 .yj-status{transform:translateY(var(--cy))}
 .yj-modal,.yj-paid,.yj-gingham{width:100%!important;height:100%!important}
+.yj-sumwrap.at-end .yj-more{opacity:0}
+.yj-sumlist{scrollbar-width:thin;scrollbar-color:#F3A3C8 transparent}
+.yj-sumlist::-webkit-scrollbar{width:4px}.yj-sumlist::-webkit-scrollbar-thumb{background:#F3A3C8;border-radius:2px}
 /* 결과 화면: 뒤쪽 컵·미니 컵·뚜껑은 숨김(저장 그림은 위치만 읽어 감), 결과는 세로 스크롤 */
 .is-paid .yj-e-cup,.is-paid [aria-label="투명 컵에 따로 담긴 토핑"],.is-paid .yj-lid,.is-paid .yj-sticker,.is-paid .yj-lid-aside{visibility:hidden}
 .yj-result>.yj-result-in{margin-left:var(--cx)}
@@ -303,7 +306,8 @@ a{color:#231B18}a:hover{color:#E5007A}
           <span style="font-size: 12px; line-height: 16px; font-weight: 600; color: var(--color-text-secondary); font-variant-numeric: tabular-nums;">{{summaryCount}}</span>
         </div>
         <div style="margin: 8px 0 4px; border-top: 1.5px dashed var(--color-divider);"></div>
-        <div class="yj-row" style="height: 88px; overflow-y: auto;">
+        <div class="yj-sumwrap" style="position: relative;">
+        <div class="yj-row yj-sumlist" style="height: 88px; overflow-y: auto;">
           <sc-for list="{{summaryRows}}" as="r">
             <div style="height: 22px; display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px;">
               <span style="flex: none; width: 28px; font-size: 12px; line-height: 16px; font-weight: 700; color: var(--color-text-secondary);">{{r.tag}}</span>
@@ -312,6 +316,8 @@ a{color:#231B18}a:hover{color:#E5007A}
               <span style="flex: none; color: var(--color-text-secondary); font-variant-numeric: tabular-nums;">{{r.price}}</span>
             </div>
           </sc-for>
+        </div>
+        <sc-if value="{{summaryMore}}"><div class="yj-more" aria-hidden="true" style="position: absolute; left: 0; right: 10px; bottom: 0; height: 34px; background: linear-gradient(rgba(255,255,255,0), #FFFFFF 70%); display: flex; align-items: flex-end; justify-content: center; pointer-events: none; transition: opacity .2s;"><span style="display: flex; align-items: center; gap: 2px; height: 18px; padding: 0 8px; border-radius: 9px; background: #FFE3EF; font-size: 12px; line-height: 16px; font-weight: 800; color: var(--color-accent);"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>아래로 {{summaryMoreN}}개 더</span></div></sc-if>
         </div>
         <div style="margin-top: 4px; padding-top: 6px; border-top: 2px solid var(--color-text-primary); height: 28px; display: flex; align-items: center; justify-content: space-between;">
           <span style="font-size: 15px; line-height: 22px; font-weight: 800;">합계</span>
@@ -382,7 +388,7 @@ a{color:#231B18}a:hover{color:#E5007A}
           <sc-if value="{{showName}}">
             <div style="margin-top: 20px; display: flex; justify-content: center;">
               <button onClick="{{startName}}" aria-label="{{nameAria}}" style="display: flex; align-items: center; gap: 8px; padding: 0 0 2px; border-bottom: 2px dashed rgba(229,0,122,0.35); color: var(--color-text-primary);">
-                <span style="font-size: 32px; line-height: 40px; font-weight: 800; letter-spacing: -0.8px; white-space: nowrap;">{{rName}}</span>
+                <span style="font-size: {{rNameFs}}px; line-height: 40px; font-weight: 800; letter-spacing: -0.8px; white-space: nowrap;">{{rName}}</span>
                 <span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #FFE3EF; color: var(--color-accent); display: flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></span>
               </button>
             </div>
@@ -537,6 +543,7 @@ host.addEventListener('wheel', function (e) {
   var row = e.target.closest && e.target.closest('.yj-row'); if (!row || row.scrollWidth <= row.clientWidth + 2) return;
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
+document.addEventListener('scroll', function (e) { var el = e.target; if (el && el.classList && el.classList.contains('yj-sumlist')) el.parentNode.classList.toggle('at-end', el.scrollTop + el.clientHeight >= el.scrollHeight - 2); }, true);
 ['click', 'pointerdown', 'contextmenu', 'input', 'keydown'].forEach(function (type) {
   host.addEventListener(type, function (e) {
     var el = e.target.closest('[data-on-' + type + ']'); if (!el || !host.contains(el)) return;
@@ -634,20 +641,53 @@ var TASTE_SYRUP = { choco: [1, 0, 0, 1], condensed: [2, 0, 0, 0], caramel: [2, 0
 var TASTE_AXES = [['단맛', '#E8A10C', '#FFF5DD'], ['새콤함', '#EC2F7B', '#FFE8F1'], ['바삭함', '#B8742A', '#FBF0E3'], ['꾸덕함', '#6B3A2A', '#F4ECE9']];
 var TASTE_WORD = ['거의 없게', '은은하게', '살짝', '적당히', '진하게', '가득'];
 // 높은 두 맛 조합 → 이름(8자 이내) · 한 줄 설명(24자 이내)
-var TASTE_NAME = {   // 맛 이름만 쓰고, 조합에 없는 재료 이름(소다·레몬 등)은 쓰지 않음
-  '01': ['새콤달콤', '달콤하게 시작해서 새콤하게 끝나요'], '02': ['달콤바삭', '달콤한데 씹을수록 바삭해요'], '03': ['달콤꾸덕', '진하고 달콤하게, 한 입 가득'],
-  '12': ['상큼바삭', '첫 입은 상큼하게, 끝은 오독오독'], '13': ['상큼꾸덕', '상큼한 과일에 꾸덕한 한 스푼'], '23': ['바삭꾸덕', '바삭하게 깨물면 꾸덕하게 녹아요']
-};
+var MENU_SET = [   // [이름, 부제, 토핑(정확히 같은 묶음), 쉘, 시럽] — 공개 메뉴 기준(꿀스틱→벌집꿀, 첵스초코→비요뜨 초코링, 오레오 크럼블→쿠키 크럼블)
+  ['새콤달콤의 정석', '키위와 파인애플의 산뜻함에 꿀 한 스푼', ['goldkiwi', 'pineapple', 'honeycomb']],
+  ['오자몽의 정석', '오렌지 향은 산뜻하게, 자몽은 쌉싸름하게', ['orange', 'grapefruit', 'honeycomb']],
+  ['달콤청포도의 정석', '청포도의 달콤함에 링 시리얼의 바삭함', ['grape', 'fruitloops', 'honeycomb']],
+  ['블루베리의 정석', '블루베리의 산뜻함과 그래놀라의 고소함', ['blueberry', 'granola', 'honeycomb']],
+  ['달달자몽의 정석', '자몽의 상큼함에 꿀과 연유로 달콤하게', ['grapefruit', 'fruitloops', 'honeycomb'], null, 'condensed'],
+  ['멜론의 정석', '부드러운 멜론에 그래놀라의 고소한 바삭함', ['melon', 'granola', 'honeycomb']],
+  ['초코자몽의 정석', '쌉싸름한 초코와 상큼한 자몽의 반전 조합', ['grapefruit', 'chocoring'], null, 'condensed'],
+  ['달콤모닝의 정석', '바나나와 시리얼을 바삭하게, 초코로 달콤하게', ['banana', 'fruitloops', 'cornflakes', 'granola', 'honeycomb'], null, 'choco'],
+  ['초코에 반한 딸기의 정석', '딸기와 초코 사이에 치즈의 고소함', ['strawberry', 'cheesecube'], 'choco', 'condensed'],
+  ['흑백쿠키의 정석', '쿠키의 진한 맛에 치즈와 카라멜을 더한 조합', ['oreocookie', 'cookiecrumble', 'cheesecube'], null, 'caramel'],
+  ['달콤과일의 정석', '여러 과일의 달콤함에 초코쉘을 더한 한입', ['popstrawberry', 'mango', 'grape', 'banana'], 'choco'],
+  ['망고·블루베리 조합', '망고의 달콤함, 블루베리의 산뜻함, 치즈의 고소함', ['mango', 'blueberry', 'cheesecube']]
+];
+var SOUR_FRUIT = ['goldkiwi', 'kiwi', 'pineapple', 'grapefruit', 'orange'];
+var CREAMY = ['cheesecube', 'brownie', 'pistachio', 'nutella', 'bobastrawberry', 'bobamango'];
+function menuName(s) {
+  var p = (s.pieces || []).slice().sort().join(',');
+  for (var i = 0; i < MENU_SET.length; i++) {
+    var m = MENU_SET[i];
+    if (m[2].slice().sort().join(',') === p && (!m[3] || m[3] === s.shell) && (!m[4] || m[4] === s.syrup)) return { name: m[0], desc: m[1] };
+  }
+  var tops = (s.pieces || []).map(function (id) { return TOPPINGS[id]; }).filter(Boolean);
+  var fruits = tops.filter(function (t) { return t.cat === 'fruit'; });
+  var name;
+  if (!tops.length) name = '요거트 한 컵';
+  else if (fruits.length === tops.length) name = fruits.length === 1 ? fruits[0].name + ' 한 컵' : fruits.length === 2 ? fruits[0].name + '·' + fruits[1].name + ' 조합' : '과일 조합';
+  else name = tops[0].name + (tops[1] ? '·' + tops[1].name : '') + ' 조합';
+  // 부제: 실제로 고른 것의 맛·식감만
+  var ids = tops.map(function (t) { return t.id; }), has = function (list) { return ids.some(function (id) { return list.indexOf(id) >= 0; }); };
+  var parts = [];
+  if (fruits.length) parts.push(has(SOUR_FRUIT) ? '상큼한 과일' : '달콤한 과일');
+  if (tops.some(function (t) { return t.cat === 'cereal' || t.cat === 'snack'; })) parts.push('바삭한 식감');
+  if (has(CREAMY)) parts.push('꾸덕한 한 스푼');
+  if (s.shell === 'choco' || s.syrup === 'choco' || has(['chocoring', 'chocochip', 'popchoco', 'chocogranola'])) parts.push('진한 초코');
+  if (has(['honeycomb'])) parts.push('꿀 한 스푼');
+  var desc = parts.length ? parts.slice(0, 3).join(' + ') : '부드러운 요거트 그대로';
+  return { name: name, desc: desc };
+}
 function tasteOf(s) {
   var sum = [0, 0, 0, 0], add = function (w) { if (w) for (var k = 0; k < 4; k++) sum[k] += w[k]; };
   (s.pieces || []).forEach(function (id) { add(TASTE_W[id]); }); add(TASTE_SHELL[s.shell]); add(TASTE_SYRUP[s.syrup]);
   var max = Math.max(3, Math.max.apply(null, sum));
   var lv = sum.map(function (v) { return v ? Math.max(1, Math.min(5, Math.round(v / max * 5))) : 0; });
   var order = [0, 1, 2, 3].sort(function (a, b) { return (sum[b] - sum[a]) || (a - b); });
-  var key = [order[0], order[1]].sort().join('');
-  var lead = (s.pieces || []).map(function (id) { return TOPPINGS[id] && TOPPINGS[id].name; }).filter(function (n) { return n && n.length <= 3; })[0];
-  var nm = lead ? lead + ' ' + TASTE_NAME[key][0] : TASTE_NAME[key][0] + ' 한 컵';
-  return { sum: sum, lv: lv, top: order.slice(0, 2), name: nm.slice(0, 8), desc: TASTE_NAME[key][1] };
+  var mn = menuName(s);
+  return { sum: sum, lv: lv, top: order.slice(0, 2), name: mn.name, desc: mn.desc };
 }
 // 잘 어울려요: 지금 없는 토핑 중 높은 두 맛에 가장 잘 맞는 2~4개
 function tasteRecs(s, top) {
@@ -1324,13 +1364,12 @@ class Component extends DCLogic {
       canGrow: s.step === 3 && s.size < 4 && !s.toast, showSizeTip: !!s.sizeTip && s.step === 3 && s.size < 4 && !s.toast, openSize: function () { track('사이즈 올리기 열기', { '현재 사이즈': sizeKo(s.size), '안내 보고 누름': !!s.sizeTip }); self.setState({ modal: 'size', sizeTip: false }); },
       sheetTop: L.sheetTop, sheetH: sheetH, ctaTop: sheetH - 73,
       showTabs: s.step === 3, tabs: tabs, showTray: !packed && !s.sharedView, showCta: !s.sharedView, sharedView: !!s.sharedView, rowTop: s.step === 3 ? 72 : (s.step <= 2 ? 28 : 24), trayMargin: (s.step <= 2 || s.step === 4) ? '0 auto' : '0', tray: (function () { var key = s.step + '|' + (s.step === 3 ? s.cat : ''); if (self.trayKey !== key) { self.trayKey = key; self.trayFlip = self.trayFlip ? 0 : 1; } return tray.map(function (it, k) { it.cls = 'yj-ti' + self.trayFlip; it.delay = (s.entering ? 320 : 0) + k * 45; return it; }); })(),
-      showSummary: packed || !!s.sharedView, summaryText: summaryBits.join(' · '), summaryRows: summaryRows, summaryCount: lines.length + '개',
+      showSummary: packed || !!s.sharedView, summaryText: summaryBits.join(' · '), summaryRows: summaryRows, summaryMore: summaryRows.length > 4, summaryMoreN: Math.max(0, summaryRows.length - 4), summaryCount: lines.length + '개',
       prevDisabled: 'false', prevOpacity: 1, prevLabel: s.step === 1 ? '취소' : '이전',
       prev: function () {
         track('이전 버튼 클릭', { '화면': STEP_KO[STEP_KEY[s.step]] });
         if (s.step === 1) { self.goHome(); return; }
-        if (s.step === 5 || self.hasSelection(s.step)) self.setState({ modal: 'back' });
-        else self.setState({ step: s.step - 1 });
+        self.setState({ step: s.step - 1 });   // 묻지 않고 바로 뒤로, 담은 건 그대로
       },
       next: function () {
         if (s.step < 4) self.setState({ step: s.step + 1 });
@@ -1342,7 +1381,7 @@ class Component extends DCLogic {
       hasModal: !!s.modal, modal: modal, sizeOpts: sizeOpts,
       paid: !!s.paid, receiptLines: lines.map(fmt),
       resultImg: s.paid && s.resultImg ? s.resultImg : '',
-      rName: (s.rName != null ? s.rName : tv.name), rDesc: (s.rDesc != null ? s.rDesc : tv.desc),
+      rName: (s.rName != null ? s.rName : tv.name), rNameFs: (function (n) { return n.length > 11 ? 22 : n.length > 8 ? 26 : 32; })(s.rName != null ? s.rName : tv.name), rDesc: (s.rDesc != null ? s.rDesc : tv.desc),
       nameAria: '조합 이름 바꾸기, 지금 이름 ' + (s.rName != null ? s.rName : tv.name), descAria: '한 줄 설명 바꾸기, 지금 설명 ' + (s.rDesc != null ? s.rDesc : tv.desc),
       editName: s.editing === 'name', showName: s.editing !== 'name', editDesc: s.editing === 'desc', showDesc: s.editing !== 'desc',
       startName: function () { self.draft = s.rName != null ? s.rName : tv.name; self.setState({ editing: 'name' }); setTimeout(function () { var e = document.querySelector('.yj-edit'); if (e) { e.focus(); e.select(); } }, 30); },
@@ -1586,7 +1625,7 @@ function composeSave() {
     var cx = W / 2, ps = 128 * K;
     if (a[0]) { g.save(); g.shadowColor = 'rgba(120,20,70,0.14)'; g.shadowBlur = 10 * K; g.shadowOffsetY = 8 * K; g.drawImage(a[0], cx - ps / 2, plateY, ps, ps); g.restore(); }
     if (a[1]) g.drawImage(a[1], cx - 50 * K, plateY + 14 * K, 100 * K, 100 * K);
-    g.textAlign = 'center'; g.fillStyle = INK; g.font = '800 ' + 28 * K + 'px ' + F; g.fillText(R.name, cx, nameY + 28 * K);
+    g.textAlign = 'center'; g.fillStyle = INK; var nfs = 28; do { g.font = '800 ' + nfs * K + 'px ' + F; nfs--; } while (g.measureText(R.name).width > CW - 2 * P && nfs > 16); g.fillText(R.name, cx, nameY + 28 * K);
     g.fillStyle = SUB; g.font = '500 ' + 14 * K + 'px ' + F; g.fillText(R.desc, cx, nameY + 36 * K + 4 * K + 15 * K);
     var tw = (CW - 2 * P - 18 * K) / 4;
     R.t.forEach(function (t, k) {
@@ -1624,8 +1663,8 @@ function composeRecipe(r) {
     if (a[1]) g.drawImage(a[1], 791, 155, 320, 320);
     g.save(); g.shadowColor = 'rgba(70,6,34,0.14)'; g.shadowBlur = 28; g.shadowOffsetX = 10; g.shadowOffsetY = 16; g.fillStyle = '#FFFFFF'; rr(g, 56, 40, 590, 550, 32); g.fill(); g.restore();
     var L = 100, Rt = 602;
-    g.textAlign = 'left'; g.fillStyle = INK; g.font = '800 76px ' + F; g.fillText(R.name, L, 80 + 70);
-    g.fillStyle = SUB; g.font = '600 30px ' + F; g.fillText(R.desc, L, 172 + 30);
+    g.textAlign = 'left'; g.fillStyle = INK; var ofs = 76; do { g.font = '800 ' + ofs + 'px ' + F; ofs -= 2; } while (g.measureText(R.name).width > Rt - L && ofs > 40); g.fillText(R.name, L, 80 + 70);
+    g.fillStyle = SUB; var dfs = 30; do { g.font = '600 ' + dfs + 'px ' + F; dfs--; } while (g.measureText(R.desc).width > Rt - L && dfs > 20); g.fillText(R.desc, L, 172 + 30);
     g.strokeStyle = 'rgba(229,0,122,0.3)'; g.lineWidth = 3; g.setLineDash([9, 7]); g.beginPath(); g.moveTo(L, 244); g.lineTo(Rt, 244); g.stroke(); g.setLineDash([]);
     var slot = (Rt - L) / 4;
     show.forEach(function (t, i) {
@@ -1699,7 +1738,7 @@ window.yjShareRecipe = function (r) {
   r.n = comp.state.orderNo || 0;
   var R = resultText(), url = recipeUrl(r);
   var tops = (r.pieces || []).map(function (id) { return TOPPINGS[id] && TOPPINGS[id].name; }).filter(Boolean).join(' · ');
-  var text = R.name + '\n내가 만든 아이스크림 레시피 조합은 이거야' + (tops ? '\n' + tops : '') + '\n' + url;
+  var text = '내가 만든 아이스크림 레시피 조합은 이거야\n' + url;   // 공유 글은 이 한 줄 + 링크만
   prepRecipe(r);
   copyText(text).then(function () {}, function () {});
   if (navigator.share) return navigator.share({ text: text }).then(function () { sendEvent('레시피 공유 완료', { '방법': '공유창' }); }, function () { yjToast('링크와 설명을 복사했어요'); });
