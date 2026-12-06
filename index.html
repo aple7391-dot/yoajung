@@ -554,8 +554,8 @@ document.addEventListener('scroll', function (e) { var el = e.target; if (el && 
 });
 
 
-var START_STEP = 2;
-var SHOW_INTRO = true;   // 시작 화면이 있는 첫 보드만 true
+var START_STEP = 1;
+var SHOW_INTRO = false;   // 시작 화면이 있는 첫 보드만 true
 var B = function (id) { return 'assets/' + id + (ASSET_EXT[id] || '.png'); };
 var CUPS = {
   1: { src: B('1e24bc1b27e61f1f49e3597cf48b9022'), w: 767, h: 800, dw: 196, inner: [6.7, 6.7, 81.4, 78.6], price: 4500, label: '1인', g: '150g', fruitMax: 1, cerealMax: 2, withFruit: 3, noFruit: 4 },
@@ -1315,7 +1315,7 @@ class Component extends DCLogic {
     if (s.modal === 'cancel') {
       modal = { title: '주문을 취소할까요?', body: '담은 재료가 모두 사라지고 처음으로 돌아가요.', hasBody: true, isSize: false, hasPrimary: true,
         secondaryLabel: '계속 담을게요', primaryLabel: '주문 취소', secondary: close,
-        primary: function () { self.goHome(); } };
+        primary: function () { if (!yjToApp()) self.goHome(); } };
     }
     if (s.modal === 'size') {
       modal = { title: '컵 크기를 바꿀까요?', body: '', hasBody: false, isSize: true, hasPrimary: false, secondaryLabel: '닫기', primaryLabel: '', secondary: close, primary: null };
@@ -1369,7 +1369,7 @@ class Component extends DCLogic {
       prevDisabled: 'false', prevOpacity: 1, prevLabel: s.step === 1 ? '취소' : '이전',
       prev: function () {
         track('이전 버튼 클릭', { '화면': STEP_KO[STEP_KEY[s.step]] });
-        if (s.step === 1) { self.goHome(); return; }
+        if (s.step === 1) { if (!yjToApp()) self.goHome(); return; }
         self.setState({ step: s.step - 1 });   // 묻지 않고 바로 뒤로, 담은 건 그대로
       },
       next: function () {
@@ -1764,12 +1764,20 @@ function readRecipe() {
 }
 // 단계 이동·머문 시간·이탈 지점 기록
 var VIEW = { key: null, since: Date.now(), orderStart: 0 };
+// 주문을 그만두면 앞단의 요아정 앱 메인(app.html)으로. 홈 데모의 ?inset 여백은 그대로 넘김
+function yjToApp() {
+  if (/[?&]r=/.test(location.search)) return false;
+  var m = /[?&](inset=\d+,\d+)/.exec(location.search);
+  sendEvent('앱 메인으로 돌아감', { '화면': STEP_KO[viewKey(comp.state)] || '' });
+  location.href = 'app.html' + (m ? '?' + m[1] : '');
+  return true;
+}
 function viewKey(s) { return s.intro ? 'intro' : s.paid ? 'receipt' : s.sharedView ? 'shared_recipe' : STEP_KEY[s.step]; }
 function trackView() {
   var s = comp.state, key = viewKey(s), now = Date.now();
   if (key === VIEW.key) return;
   var VIEW_EVENT = { intro: '01 시작 화면 진입', size: '02 사이즈 화면 진입', shell: '03 쉘 화면 진입', topping: '04 토핑 화면 진입', syrup: '05 시럽 화면 진입', pack: '06 포장·결제 화면 진입', receipt: '07 주문 완료 화면 진입', shared_recipe: '공유받은 레시피 화면 진입' };
-  if (key === 'size' && VIEW.key === 'intro') VIEW.orderStart = now;
+  if (key === 'size' && (VIEW.key === 'intro' || !VIEW.key)) VIEW.orderStart = now;   // 시작 화면이 없으니 첫 화면(사이즈)부터 주문 시작
   sendEvent(VIEW_EVENT[key] || ('화면 진입 · ' + key), { '이전 화면': VIEW.key ? (STEP_KO[VIEW.key] || VIEW.key) : '없음', '이전 화면에 머문 시간(초)': VIEW.key ? Math.round((now - VIEW.since) / 1000) : 0,
     '주문 시작 후 시간(초)': VIEW.orderStart ? Math.round((now - VIEW.orderStart) / 1000) : 0, '토핑 개수': s.pieces.length });
   VIEW.key = key; VIEW.since = now;

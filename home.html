@@ -47,6 +47,9 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
 #homeBar i{width:134px;height:5px;border-radius:3px;background:#000}
 #app.dark #appStatus{color:#fff}
 #app.dark #homeBar i{background:#fff}
+/* 데모는 앱 메인 화면이 열린 상태로 시작: 열리는 애니메이션·스플래시 없이 */
+#app.instant,#app.instant iframe{transition:none!important}
+#app.boot{background:#FFFFFF}#app.boot .splash{display:none}
 
 @media (prefers-reduced-motion: reduce){#app,#app.open,.splash,#app iframe,.yj img{transition:none}}
 </style>
@@ -108,6 +111,10 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
   icons.forEach(function (b) { b.addEventListener('click', function () { open(b); }); });
   document.getElementById('homeBar').addEventListener('click', close);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  // 처음부터 요아정 앱 메인(app.html)이 열린 상태로 시작. 홈 바를 누르면 홈 화면으로
+  app.classList.add('instant', 'boot'); open(icons[0]);
+  frame.addEventListener('load', function () { app.classList.remove('boot'); });
+  requestAnimationFrame(function () { requestAnimationFrame(function () { app.classList.remove('instant'); }); });
 
   // 결제 완료 화면처럼 진분홍일 때는 상태바 글자·홈 바를 흰색으로
   setInterval(function () {
