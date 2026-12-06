@@ -92,7 +92,7 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
     if (app.classList.contains('open')) return;
     opener = btn; originAt(btn);
     if (!frame) {   // 처음 한 번만 불러오고, 홈에 갔다 와도 하던 화면 그대로
-      frame = document.createElement('iframe'); frame.title = '요아정'; frame.src = './?inset=54,28';
+      frame = document.createElement('iframe'); frame.title = '요아정'; frame.src = './app.html?inset=54,28';   // 홈 → 요아정 앱 메인 → 주문하기 → 주문 화면
       frame.addEventListener('load', function () { setTimeout(function () { app.classList.add('ready'); }, 200); });
       app.appendChild(frame);
     }

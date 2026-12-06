@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>요거트 아이스크림</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:"Pretendard Variable";src:url("assets/dde97d7c9cc6dfbb59ec7d4a3bb52826.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --pink:#E5007A; --pink-soft:#FFE3EF; --pink-bg:#FCE4EF;
+  --yellow:#FFD84D; --ink:#231B18; --sub:#6E6A73; --line:#ECE9EC;
+  --page:#F4F3F4; --card:#FFFFFF;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--page)}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--page);position:relative}
+
+/* 상단 바 */
+.top{position:sticky;top:0;z-index:20;background:#FFF;padding-top:var(--st)}
+.top-in{height:56px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:0 4px}
+.icon-btn{width:48px;height:48px;display:grid;place-items:center;border-radius:12px}
+.addr{justify-self:center;display:flex;align-items:center;gap:4px;font-size:17px;line-height:24px;font-weight:700;height:40px;padding:0 8px;border-radius:10px}
+
+/* 배너 */
+.banner{position:relative;height:368px;background:var(--pink-bg);overflow:hidden}
+.banner::before{content:"";position:absolute;inset:0;background-image:linear-gradient(90deg,rgba(255,255,255,.45) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.45) 50%,transparent 50%);background-size:40px 40px}
+.banner-logo{position:absolute;left:50%;top:16px;width:236px;transform:translateX(-50%)}
+.banner-cup{position:absolute;left:50%;top:150px;width:196px;transform:translateX(-50%);filter:drop-shadow(4px 10px 10px rgba(35,27,24,.16))}
+.banner-note{position:absolute;right:16px;bottom:44px;font-size:11px;line-height:14px;font-weight:600;color:rgba(35,27,24,.55)}
+
+/* 시트 */
+.sheet{position:relative;margin-top:-28px;background:var(--page);border-radius:28px 28px 0 0;padding:28px 20px calc(40px + var(--sb))}
+.hello{font-size:28px;line-height:36px;font-weight:800;letter-spacing:-.5px}
+.hello-sub{margin-top:4px;font-size:15px;line-height:22px;color:var(--sub)}
+.quick{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick button{height:88px;border-radius:22px;background:var(--card);box-shadow:0 1px 2px rgba(35,27,24,.06),0 4px 12px rgba(35,27,24,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;line-height:18px;font-weight:600;color:#3A3438}
+.quick svg{width:32px;height:32px}
+
+/* 주문하기: 이 화면의 주인공 */
+.order{margin-top:28px;position:relative}
+.order-tip{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:1;height:28px;padding:0 12px;border-radius:999px;background:var(--ink);color:#FFF;font-size:13px;line-height:18px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.order-tip b{color:var(--yellow);font-weight:800}
+.order-tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:var(--ink);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.order-btn{width:100%;height:72px;border-radius:20px;background:var(--pink);color:#FFF;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;line-height:28px;font-weight:800;box-shadow:0 2px 4px rgba(35,27,24,.08),0 8px 16px rgba(35,27,24,.08);transition:transform .12s ease-out}
+.order-btn:active{transform:scale(.98)}
+.order-btn svg{width:28px;height:28px}
+
+/* 새로워진 주문 안내 */
+.news{margin-top:12px;width:100%;display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;background:var(--card);text-align:left}
+.news-steps{flex:none;display:flex}
+.news-steps span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--pink-soft);color:var(--pink);border:2px solid var(--card)}
+.news-steps span+span{margin-left:-8px}
+.news-tx{flex:1;min-width:0}
+.news-tx strong{display:block;font-size:15px;line-height:22px;font-weight:800}
+.news-tx small{display:block;font-size:13px;line-height:18px;color:var(--sub)}
+
+/* 매장 */
+.stores{margin-top:28px;border-radius:24px;background:var(--card);padding:24px 20px 8px}
+.stores h2{font-size:22px;line-height:30px;font-weight:800;letter-spacing:-.4px}
+.stores ul{list-style:none;margin-top:8px}
+.store{display:flex;gap:16px;align-items:center;width:100%;padding:16px 0;text-align:left}
+li+li .store{border-top:1px solid var(--line)}
+.store-logo{flex:none;width:64px;height:64px;border-radius:16px;background:#EE6EA8;display:grid;place-items:center}
+.store-logo img{width:44px;height:44px}
+.store-tx{flex:1;min-width:0}
+.store-tx strong{display:block;font-size:17px;line-height:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-meta{display:block;margin-top:2px;font-size:13px;line-height:18px;color:var(--sub)}
+.tags{margin-top:8px;display:flex;gap:6px}
+.tag{height:24px;padding:0 8px;border-radius:7px;background:#F4F3F4;font-size:12px;line-height:16px;font-weight:700;display:flex;align-items:center;color:#4A444A}
+.tag.coupon{color:#D1002A;background:#FFF0F2}
+.foot{margin-top:24px;text-align:center;font-size:12px;line-height:16px;font-weight:600;color:#8A848E}
+
+/* 아래 고정 주문하기: 큰 버튼이 화면 밖으로 나가면 */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 20px calc(12px + var(--sb));background:linear-gradient(rgba(244,243,244,0),var(--page) 30%);transform:translateY(110%);transition:transform .25s ease}
+.dock.on{transform:none}
+.dock .order-btn{max-width:390px;margin:0 auto;height:60px;font-size:18px}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translate(-50%,8px);opacity:0;pointer-events:none;background:rgba(35,27,24,.92);color:#FFF;font-size:14px;line-height:20px;font-weight:600;padding:10px 16px;border-radius:12px;transition:.2s;white-space:nowrap;z-index:40}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.dock,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-in">
+      <button class="icon-btn" type="button" data-soon aria-label="알림">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </button>
+      <button class="addr" type="button" data-soon>주소를 설정해 주세요
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-soon aria-label="내 정보">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="banner" aria-label="요거트 아이스크림의 정석">
+    <img class="banner-logo" src="assets/4da9b108c869e045bf34c10d087c9c66.webp" alt="요거트 아이스크림의 정석">
+    <img class="banner-cup" src="assets/2a74ec98ab8d9d02d99807c7d7b9b759.webp" alt="">
+  </section>
+
+  <main class="sheet">
+    <h1 class="hello">로그인</h1>
+    <p class="hello-sub">고객님, 로그인하고 다양한 혜택을 누려보세요.</p>
+
+    <nav class="quick" aria-label="바로가기">
+      <button type="button" data-soon><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#FFD84D" stroke="#231B18" stroke-width="2"/><path d="M13 22V10h4a3.5 3.5 0 0 1 0 7h-4" fill="none" stroke="#231B18" stroke-width="2.2" stroke-linejoin="round"/></svg>포인트</button>
+      <button type="button" data-soon><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h24v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z" fill="#FFF" stroke="#231B18" stroke-width="2" stroke-linejoin="round"/><path d="M21 9v14h7v-4a3 3 0 0 1 0-6V9z" fill="#FFD84D" stroke="#231B18" stroke-width="2" stroke-linejoin="round"/><path d="M11 14h4M11 18h4" stroke="#231B18" stroke-width="1.6" stroke-linecap="round"/></svg>쿠폰</button>
+      <button type="button" data-soon><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16v20H8z" fill="#FFF" stroke="#231B18" stroke-width="2" stroke-linejoin="round"/><path d="M12 10h8M12 14h8M12 18h5" stroke="#FFC400" stroke-width="2.2" stroke-linecap="round"/><path d="M6 24h20v3a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z" fill="#FFF" stroke="#231B18" stroke-width="2" stroke-linejoin="round"/></svg>주문내역</button>
+      <button type="button" data-soon><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="17" rx="2" fill="#FFF" stroke="#231B18" stroke-width="2"/><path d="M4.5 14l8-5.5H6a1.5 1.5 0 0 0-1.5 1.5zM27.5 19l-7 5.5H26a1.5 1.5 0 0 0 1.5-1.5z" fill="#FFD84D"/><path d="M12 16.5h8" stroke="#231B18" stroke-width="1.6" stroke-dasharray="1.5 1.5"/></svg>E쿠폰주문</button>
+    </nav>
+
+    <div class="order" id="order">
+      <span class="order-tip" aria-hidden="true"><b>NEW</b> 주문 방법이 쉬워졌어요</span>
+      <a class="order-btn" href="/">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h16l-1.8 11.2a2 2 0 0 1-2 1.8H9.8a2 2 0 0 1-2-1.8z"/><path d="M9 11c0-3.5 2.2-6 5-6s5 2.5 5 6"/></svg>
+        주문하기
+      </a>
+    </div>
+
+    <a class="news" href="/">
+      <span class="news-steps" aria-hidden="true"><span>쉘</span><span>토핑</span><span>시럽</span></span>
+      <span class="news-tx"><strong>컵에 직접 담으면 끝</strong><small>고르는 대로 주문서가 채워져요</small></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="#9A949E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+
+    <section class="stores" aria-labelledby="stores-h">
+      <h2 id="stores-h">배달 가능 매장</h2>
+      <ul>
+        <li><a class="store" href="/"><span class="store-logo"><img src="assets/4aaa7a9e782d7c2fef8269e132cfdbb0.svg" alt=""></span><span class="store-tx"><strong>[픽업전용] 요아정 신길점</strong><span class="store-meta">298m · 운영시간 11:00~익일 00:40</span><span class="tags"><span class="tag">배달·픽업</span><span class="tag coupon">E-쿠폰</span></span></span></a></li>
+        <li><a class="store" href="/"><span class="store-logo"><img src="assets/4aaa7a9e782d7c2fef8269e132cfdbb0.svg" alt=""></span><span class="store-tx"><strong>요아정 신도림역점</strong><span class="store-meta">1.5km · 운영시간 11:00~익일 03:00</span><span class="tags"><span class="tag">배달·픽업</span><span class="tag coupon">E-쿠폰</span></span></span></a></li>
+        <li><a class="store" href="/"><span class="store-logo"><img src="assets/4aaa7a9e782d7c2fef8269e132cfdbb0.svg" alt=""></span><span class="store-tx"><strong>요아정 신대방삼거리점</strong><span class="store-meta">1.7km · 운영시간 10:10~익일 02:00</span><span class="tags"><span class="tag">배달·픽업</span><span class="tag coupon">E-쿠폰</span></span></span></a></li>
+      </ul>
+    </section>
+    <p class="foot">비공식 가상 주문 서비스 · 매장 정보는 예시예요</p>
+  </main>
+</div>
+
+<div class="dock" id="dock" aria-hidden="true">
+  <a class="order-btn" href="/" tabindex="-1">주문하기</a>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  // 홈 데모(home.html) 안에서는 ?inset=위,아래 로 상태바·홈바 여백을 받는다. 주문 화면으로 갈 때도 그대로 넘김
+  var m = /[?&]inset=(\d+),(\d+)/.exec(location.search);
+  if (m) {
+    document.documentElement.style.setProperty('--st', m[1] + 'px'); document.documentElement.style.setProperty('--sb', m[2] + 'px');
+    document.querySelectorAll('a[href="/"]').forEach(function (a) { a.setAttribute('href', '/?inset=' + m[1] + ',' + m[2]); });
+  }
+  var toast = document.getElementById('toast'), tt;
+  function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('on'); }, 1800); }
+  document.querySelectorAll('[data-soon]').forEach(function (b) { b.addEventListener('click', function () { say('가상 주문에서는 주문하기만 쓸 수 있어요'); }); });
+  // 큰 주문하기 버튼이 화면 위로 사라지면 아래에 고정 버튼
+  var dock = document.getElementById('dock'), link = dock.querySelector('a');
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
+    var on = !e[0].isIntersecting && e[0].boundingClientRect.top < 0;
+    dock.classList.toggle('on', on); dock.setAttribute('aria-hidden', on ? 'false' : 'true'); link.tabIndex = on ? 0 : -1;
+  }, { rootMargin: '-' + document.querySelector('.top').offsetHeight + 'px 0px 0px 0px' }).observe(document.getElementById('order'));   // 위 고정 바에 가려지면 안 보이는 것으로
+})();
+</script>
+</body>
+</html>
