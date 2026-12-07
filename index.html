@@ -27,8 +27,9 @@ mixpanel.init('82ea9012f887b1326db5312444b31a6e', { autocapture: { pageview: 'fu
 <script src="assets/vendor/amplitude.min.js"></script>
 <script>try { amplitude.init('71bd8bf2ebe3f72a66367f148941b2e5', { autocapture: { elementInteractions: false, formInteractions: false, fileDownloads: false, pageViews: true, sessions: true, attribution: true } }); } catch (e) {}</script>
 <style>
-html,body{margin:0;height:100%;background:#E9E6E2;overflow:hidden;-webkit-tap-highlight-color:transparent}
-#yj-viewport{position:fixed;inset:0;display:flex;justify-content:center;background:#E9E6E2}
+html,body{margin:0;height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent}
+/* iOS 26 사파리: html/body에 배경색이 있거나 화면 틀이 fixed면 하단 툴바 자리를 단색으로 덮음(실측). absolute 틀을 툴바 밑까지 늘려야 내용이 유리 툴바 뒤로 비침 */
+#yj-viewport{position:absolute;top:0;left:0;right:0;height:100%;display:flex;justify-content:center;background:#E9E6E2}
 #yj-stage{position:relative;flex:none;overflow:hidden;width:393px;height:716px}
 #yj-scale{position:absolute;left:0;top:0;transform-origin:0 0}
 #yj-host,#yj-host>[data-yj-root]{width:100%!important;height:100%!important}
@@ -1785,33 +1786,22 @@ function trackView() {
 // 화면 가장자리(상태바 아래 띠 등)가 지금 화면과 같은 색으로 보이게
 var _edgeBg = '';
 function edgeColor(s) { return s.paid ? '#E5007A' : s.intro ? '#FCE4EF' : '#ECE9E5'; }
-// iOS 26 사파리는 상태바·하단 떠있는 툴바 색을 화면 위/아래 끝에 붙은 fixed 요소에서 따로 따온다(실측).
-// 화면 전체를 덮는 #yj-viewport는 대상이 아니라 회색 바탕이 보였음 → 위·아래 끝에 8px 띠(실측: 4px 이하는 무시, 다른 요소 뒤에 가려져도 무시)를 두고 그 화면의 실제 끝 색을 칠한다.
-function edgeBottom(s) { return s.intro ? '#FCE4EF' : s.sharedView ? '#E5007A' : '#FFFFFF'; }   // 공유받은 결과 화면은 아래 주문서가 없어 바탕 분홍이 끝까지 감
-function edgeDim(hex, a) {                    // 팝업 어둠막 rgba(35,27,24,a)를 끝 색 위에 겹친 색
+// iOS 26 사파리 상태바 색은 화면 맨 위에 붙은 fixed 요소(높이 8px 이상, 가려지지 않은 것)에서 따온다(실측: theme-color는 무시).
+// 위쪽만 8px 띠로 그 화면의 위 끝 색을 준다. 아래는 띠 없이 내용이 유리 툴바 뒤로 그대로 비치게 둔다.
+function edgeDim(hex, a) {                    // 팝업 어둠막 rgba(35,27,24,a)를 겹친 색
   var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], d = [35, 27, 24];
   return '#' + c.map(function (v, i) { return ('0' + Math.round(v * (1 - a) + d[i] * a).toString(16)).slice(-2); }).join('');
 }
-function edgePair(s) {
-  var t = edgeColor(s), b = edgeBottom(s);
-  if (s.paid && s.paySheet === 'open') return [edgeDim(t, 0.6), b];       // 결제 직후 설문 시트: 위는 어둡게, 아래는 흰 시트
-  if (s.modal) return [edgeDim(t, 0.48), edgeDim(b, 0.48)];
-  return [t, b];
-}
-function edgeStrips(top, bot) {
-  var t = document.getElementById('yj-edge-t'), b = document.getElementById('yj-edge-b');
-  if (!t) {
-    var css = 'position:fixed;left:0;right:0;margin:0 auto;max-width:440px;height:8px;pointer-events:none;z-index:2147483647';
-    t = document.createElement('div'); t.id = 'yj-edge-t'; t.setAttribute('aria-hidden', 'true'); t.style.cssText = css + ';top:0';
-    b = document.createElement('div'); b.id = 'yj-edge-b'; b.setAttribute('aria-hidden', 'true'); b.style.cssText = css + ';bottom:0';
-    document.body.appendChild(t); document.body.appendChild(b);
-  }
-  t.style.background = top; b.style.background = bot;
+function edgeTop(s) { var t = edgeColor(s); return s.paid && s.paySheet === 'open' ? edgeDim(t, 0.6) : s.modal ? edgeDim(t, 0.48) : t; }
+function edgeStrip(c) {
+  var t = document.getElementById('yj-edge-t');
+  if (!t) { t = document.createElement('div'); t.id = 'yj-edge-t'; t.setAttribute('aria-hidden', 'true'); t.style.cssText = 'position:fixed;top:0;left:0;right:0;margin:0 auto;max-width:440px;height:8px;pointer-events:none;z-index:2147483647'; document.body.appendChild(t); }
+  t.style.background = c;
 }
 var _tv = trackView; trackView = function () {
   var s = comp.state, eb = edgeColor(s);
-  var ep = edgePair(s); edgeStrips(ep[0], ep[1]);
-  if (eb !== _edgeBg) { _edgeBg = eb; document.body.style.background = eb; var vp = document.getElementById('yj-viewport'); var stg = document.getElementById('yj-stage'); if (stg) stg.style.background = eb; if (vp) vp.style.background = eb; }
+  edgeStrip(edgeTop(s));
+  if (eb !== _edgeBg) { _edgeBg = eb; var vp = document.getElementById('yj-viewport'); var stg = document.getElementById('yj-stage'); if (stg) stg.style.background = eb; if (vp) vp.style.background = eb; }
   if ((s.paying || s.paid) && !s.sharedView) orderReady(); else if (!s.paying && !s.paid) _orderReq = null;
   _tv(); maybeMakeSave();
 };
@@ -1874,18 +1864,21 @@ function safeInsets() {                       // 아이폰 주소창·홈 표시
   if (!p) { p = document.createElement('div'); p.id = 'yj-safe'; p.style.cssText = 'position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(p); }
   var cs = getComputedStyle(p); return { t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 };
 }
+var IOS_EDGE = /iP(hone|od|ad)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function fit() {
   var vv = window.visualViewport, W = window.innerWidth, H = Math.min(window.innerHeight, vv ? Math.round(vv.height) : 1e9), Fw = Math.min(W, 440);
   var sa = safeInsets();
   // X 앱 안 브라우저는 페이지가 이미 상태바 아래에서 시작하는데도 위 여백(54)을 또 알려준다(실측: 창 553 / 화면 852, 아래 툴바 위까지가 페이지).
   // 그대로 쓰면 상태바 밑에 빈 띠가 한 번 더 생기고 그만큼 화면이 아래로 밀리니 X에서는 위 여백을 쓰지 않는다.
   if (/Twitter/i.test(navigator.userAgent || '')) sa.t = 0;
+  // iOS 사파리: 화면 틀을 하단 툴바 밑까지(화면 끝까지) 늘리고 그만큼을 아래 여백(sb)으로 둬서, 버튼은 툴바 위에 두되 시트·스크롤 내용은 툴바 뒤로 이어 보이게
+  var ex = (IOS_EDGE && !/[?&]inset=/.test(location.search)) ? Math.max(0, Math.min(240, (screen.height || 0) - H)) : 0;
   var Hv = H - sa.t - sa.b;                                  // 실제로 보이는 높이 (잘리는 아래쪽 빼고)
   // 너무 낮은 화면(앱 안 브라우저의 아래 카드 등)에서도 버튼이 작아지지 않게 82%까지만 줄이고, 모자란 높이는 바텀시트가 위로 덮음
-  var k = Math.min(1, Fw / 393, Math.max(Hv / 716, 0.82)), lw = Fw / k, lh = (H - sa.t) / k, sb = sa.b / k, bt = sa.t / k;
+  var k = Math.min(1, Fw / 393, Math.max(Hv / 716, 0.82)), lw = Fw / k, lh = (H + ex - sa.t) / k, sb = (sa.b + ex) / k, bt = sa.t / k;
   var st = document.getElementById('yj-stage'), sc = document.getElementById('yj-scale');
   // 화면은 맨 위부터 채우고, 위 여백(bt)은 루트의 투명 테두리로 비워 배경만 그 밑까지 이어지게
-  st.style.width = Fw + 'px'; st.style.height = H + 'px'; st.style.marginTop = '0px';
+  st.style.width = Fw + 'px'; st.style.height = (H + ex) + 'px'; document.getElementById('yj-viewport').style.height = (H + ex) + 'px'; st.style.marginTop = '0px';
   sc.style.width = lw + 'px'; sc.style.height = (lh + bt) + 'px'; sc.style.transform = 'scale(' + k + ')';
   sc.style.setProperty('--cx', ((lw - 393) / 2) + 'px'); sc.style.setProperty('--cy', (lh - sb - 716) + 'px'); sc.style.setProperty('--sb', sb + 'px'); sc.style.setProperty('--bt', bt + 'px');
   window.YJ_K = k; window.YJ_CX = (lw - 393) / 2;
