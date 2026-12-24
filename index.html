@@ -148,6 +148,16 @@ a{color:#231B18}a:hover{color:#E5007A}
 @keyframes yjUp{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
 .yj-up{animation:yjUp .45s cubic-bezier(.2,.8,.3,1) both}
 .yj-ghost-sm:active{background:rgba(255,255,255,0.18)!important}
+/* 결과 화면: 공유·저장 버튼을 아래에 고정. 끝까지 내리면 원래 자리에 놓임 */
+.yj-sharebar{position:sticky;bottom:var(--sb,0px);z-index:1}
+.yj-sharebar::after{content:'';position:absolute;left:0;right:0;top:100%;height:var(--sb,0px);background:inherit}
+/* 내 결과: 채운 버튼은 공유 하나. 공유받은 사람 화면은 기존 강조 유지 */
+.yj-ra-share{border:1.5px solid rgba(255,255,255,.85);color:#FFFFFF}
+.yj-ra-save{background:var(--color-text-primary)}
+.yj-ra-again{background:#FFFFFF;color:var(--color-accent)}
+.yj-sharebar .yj-ra-share{border:0;background:#FFFFFF;color:var(--color-accent)}
+.yj-sharebar .yj-ra-save{border:1.5px solid rgba(255,255,255,.85);background:none}
+.yj-sharebar+.yj-ra-again{background:none;color:#FFFFFF}
 .yj-row{scrollbar-width:none}
 .yj-row::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion: reduce){.yj-piece,.yj-tip,.yj-lid-aside,.yj-lid-on,.yj-lid-off,.yj-sticker-off,.yj-plate,.yj-up,.yj-fb,.yj-tumble,.yj-e-cloth,.yj-e-cup,.yj-e-sheet,.yj-e-top,.yj-ti0,.yj-ti1,.yj-intro-in,.yj-still,.yj-pop,.yj-badge,.yj-hop,.yj-bob,.yj-blink,.yj-intro-out,.yj-pour,.yj-lid,.yj-sticker,.yj-scrim,.yj-sheet,.yj-toast,.yj-print,.yj-stamp{animation:none}.yj-piece{transition:none}}
@@ -448,11 +458,11 @@ a{color:#231B18}a:hover{color:#E5007A}
             <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-divider); display: flex; justify-content: space-between; align-items: baseline;"><span style="font-size: 16px; line-height: 22px; font-weight: 700;">합계</span><span style="font-size: 24px; line-height: 30px; font-weight: 800; font-variant-numeric: tabular-nums;">{{totalText}}</span></div>
           </section>
         </article>
-        <div style="margin-top: 28px; display: flex; gap: 12px;">
-          <button onClick="{{shareRecipe}}" style="flex: 1; height: 52px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.85); color: #FFFFFF; font-size: 16px; line-height: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6"></path></svg>조합 공유하기</button>
-          <button onClick="{{saveImage}}" aria-label="이미지 저장" style="flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--color-text-primary); color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
+        <div class="{{shareBarCls}}" style="margin: 16px -20px 0; padding: 12px 20px; background: var(--color-accent); display: flex; gap: 12px;">
+          <button class="yj-ra-share" onClick="{{shareRecipe}}" style="flex: 1; height: 52px; border-radius: 999px; font-size: 16px; line-height: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6"></path></svg>조합 공유하기</button>
+          <button class="yj-ra-save" onClick="{{saveImage}}" aria-label="이미지 저장" style="flex: none; width: 52px; height: 52px; border-radius: 50%; color: #FFFFFF; display: flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></button>
         </div>
-        <button onClick="{{restart}}" style="margin-top: 16px; width: 100%; height: 56px; border-radius: 999px; background: #FFFFFF; color: var(--color-accent); font-size: 17px; line-height: 24px; font-weight: 800;">다른 조합 만들기</button>
+        <button class="yj-ra-again" onClick="{{restart}}" style="position: relative; z-index: 2; margin-top: 4px; width: 100%; height: 56px; border-radius: 999px; font-size: 17px; line-height: 24px; font-weight: 800;">다른 조합 만들기</button>
         <sc-if value="{{sharedView}}">
           <button onClick="{{makeMine}}" style="display: block; margin: 16px auto 0; height: 44px; padding: 0 12px; color: #FFFFFF; font-size: 15px; line-height: 22px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px;">이 조합 그대로 나도 만들기</button>
         </sc-if>
@@ -1359,7 +1369,7 @@ class Component extends DCLogic {
       lidOn: (s.paying || 0) >= 1 || !!s.paid, lidCls: s.paid ? 'yj-lid-off' : 'yj-lid-on', stickerCls: s.paid ? 'yj-sticker-off' : 'yj-sticker', stickerDelay: s.paid ? '0s' : '.72s',
       cupZ: s.paid ? 31 : 1, cupTf: s.paid ? ('translate(' + (197 - (g.cupL + g.cupW / 2)) + 'px, ' + (89.5 - (g.cupT + g.cupH / 2)) + 'px) scale(' + (120 / g.cupW).toFixed(3) + ')') : 'none',
       clothOut: (s.paying || 0) >= 2 ? 'yj-cloth-out' : '', sheetOut: (s.paying || 0) >= 2 ? 'yj-out-down' : '', topOut: (s.paying || 0) >= 2 ? 'yj-top-out' : '',
-      orderNoText: s.orderNo ? ('No.' + String(s.orderNo).padStart(4, '0')) : (window.YJ_WEB ? '' : 'No.0047'), saveImg: s.paid && s.saveImg ? s.saveImg : '', saveHint: s.saveImg ? '꾹 눌러서 저장' : ' ',
+      shareBarCls: s.sharedView ? '' : 'yj-sharebar', orderNoText: s.orderNo ? ('No.' + String(s.orderNo).padStart(4, '0')) : (window.YJ_WEB ? '' : 'No.0047'), saveImg: s.paid && s.saveImg ? s.saveImg : '', saveHint: s.saveImg ? '꾹 눌러서 저장' : ' ',
       dropHot: !!(drag && drag.hot),
       statusTop: L.cupBottom + 4, toastOffset: 0,
       showToast: !!s.toast, toastText: s.toast || '', showDots: s.step === 3 && !s.toast, dots: dots, dotsLabel: '컵 ' + limitNow + '칸 중 ' + plan.total + '칸 찼어요',
