@@ -1895,7 +1895,8 @@ function shareX() {
   prepRecipe().then(go); setTimeout(go, 7000);
 }
 function readRecipe() { var m = /[?&]r=([^&]+)/.exec(location.search); if (!m) return null; try { var d = JSON.parse(unb64u(m[1])); return d && typeof d === 'object' ? d : null; } catch (e) { return null; } }
-// 첫 단계에서 취소를 누르면 앱 메인으로. 홈 데모의 ?inset 여백은 그대로 넘긴다
+// app.html은 포트폴리오용이라, 그 주소에서 들어온 사람만 되돌아갈 수 있다. 일반 주소나 공유 링크로 온 사람은 절대 보내지 않는다
+var FROM_APP = (function () { try { var r = new URL(document.referrer); return r.origin === location.origin && /^\/app(\.html)?$/.test(r.pathname) && !/[?&]r=/.test(location.search); } catch (e) { return false; } })();
 function toApp() { var m = /[?&](inset=\d+,\d+)/.exec(location.search); track('앱 메인으로 돌아감', { '화면': '사이즈' }); location.href = 'app.html' + (m ? '?' + m[1] : ''); }
 
 // ── 화면 이동, 고른 것, 이탈 기록
@@ -1950,9 +1951,9 @@ function vals(c) {
   var o = c.renderVals(), s = c.state, res = s.step === 6, again = o.again, prev = o.prev;
   o.share = shareRecipe; o.shareX = shareX; o.score = score && !s.shared ? '창의점수 ' + score + '점' : ''; o.scoreV = !s.shared; o.scoreTip = score === 100 ? '아직 아무도 안 만든 레시피예요' : '같은 레시피를 만든 사람이 적을수록 높아요';
   o.againText = s.shared && !V.M ? '나도 만들어보기' : '다른 조합 만들기'; o.isMine = !s.shared; o.isShared = !!s.shared;
-  o.makeMine = function () { track('공유받은 레시피 · 나도 만들어보기 클릭', {}); comp.setState({ shared: false }); comp.go(3); dropQuery(); };
+  o.makeMine = function () { track('공유받은 레시피 · 나도 만들어보기 클릭', {}); comp.setState({ shared: false }); again(); dropQuery(); };
   o.again = function () { if (s.shared && !V.M) { o.makeMine(); return; } track('처음으로 돌아감', { '화면': '주문 완료', '결제 후': true }); comp.setState({ shared: false }); again(); dropQuery(); };
-  o.prev = function () { if (s.pay) return; if (s.step === 1) { toApp(); return; } track('이전 버튼 클릭', { '화면': STEP_KO[STEP_KEY[s.step]] }); prev(); };
+  o.prev = function () { if (s.pay) return; if (s.step === 1) { if (FROM_APP) toApp(); else again(); return; } track('이전 버튼 클릭', { '화면': STEP_KO[STEP_KEY[s.step]] }); prev(); };
   // 소리 켜고 끄기
   o.sndOn = !soundOff; o.sndOff = soundOff; o.sndAria = soundOff ? '소리 켜기' : '소리 끄기';
   o.sndGo = function () { soundOff = !soundOff; SND.on = !soundOff; try { localStorage.setItem('yj_sound', soundOff ? 'off' : 'on'); } catch (e) {} track(soundOff ? '소리 끄기' : '소리 켜기', {}); if (soundOff) hush(); else { unlockAudio(); soundScoop(0); } draw(comp); };
