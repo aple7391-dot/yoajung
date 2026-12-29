@@ -926,7 +926,8 @@ function paintCup(g, me, X0, Y0, CR, spots) {
     var im = r[0], mi = r[1], sh = function (x, y, b, col) { g.shadowOffsetX = x; g.shadowOffsetY = y; g.shadowBlur = b; g.shadowColor = col; }, off = function () { sh(0, 0, 0, 'rgba(0,0,0,0)'); };
     if (im[0]) {
       var t = document.createElement('canvas'); t.width = Math.round(CUPBOX[2] * f); t.height = Math.round(CUPBOX[3] * f); var q = t.getContext('2d'); q.drawImage(im[0], 0, 0, t.width, t.height);
-      var gr = q.createLinearGradient(0, 0, 0, t.height); gr.addColorStop(0.88, '#000'); gr.addColorStop(0.99, 'rgba(0,0,0,0)'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = gr; q.fillRect(0, 0, t.width, t.height);
+      // 검은 바닥에서는 컵 그림자가 하얗게 떠 보여서 테두리까지만 그린다
+      var dk = s.floor === 'black' && !spots.length, gx = (CX - CUPBOX[0]) * f, gy = (CY - CUPBOX[1]) * f, gr = dk ? q.createRadialGradient(gx, gy, 0, gx, gy, CR) : q.createLinearGradient(0, 0, 0, t.height); gr.addColorStop(dk ? 0.985 : 0.88, '#000'); gr.addColorStop(dk ? 1 : 0.99, 'rgba(0,0,0,0)'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = gr; q.fillRect(0, 0, t.width, t.height);
       g.drawImage(t, tx(CUPBOX[0]), ty(CUPBOX[1]));
     }
     if (im[1]) { var w = COAT[2] * f, h = COAT[3] * f, a = im[1].naturalWidth / im[1].naturalHeight, w2 = Math.min(w, h * a), h2 = w2 / a; sh(5, 9, 8, 'rgba(63,52,46,.28)'); g.drawImage(im[1], tx(COAT[0]) + (w - w2) / 2, ty(COAT[1]) + (h - h2) / 2, w2, h2); }
@@ -1521,7 +1522,8 @@ function paintCup(g, me, X0, Y0, CR, spots) {
     var im = r[0], mi = r[1], sh = function (x, y, b, col) { g.shadowOffsetX = x; g.shadowOffsetY = y; g.shadowBlur = b; g.shadowColor = col; }, off = function () { sh(0, 0, 0, 'rgba(0,0,0,0)'); };
     if (im[0]) {
       var t = document.createElement('canvas'); t.width = Math.round(CUPBOX[2] * f); t.height = Math.round(CUPBOX[3] * f); var q = t.getContext('2d'); q.drawImage(im[0], 0, 0, t.width, t.height);
-      var gr = q.createLinearGradient(0, 0, 0, t.height); gr.addColorStop(0.88, '#000'); gr.addColorStop(0.99, 'rgba(0,0,0,0)'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = gr; q.fillRect(0, 0, t.width, t.height);
+      // 검은 바닥에서는 컵 그림자가 하얗게 떠 보여서 테두리까지만 그린다
+      var dk = s.floor === 'black' && !spots.length, gx = (CX - CUPBOX[0]) * f, gy = (CY - CUPBOX[1]) * f, gr = dk ? q.createRadialGradient(gx, gy, 0, gx, gy, CR) : q.createLinearGradient(0, 0, 0, t.height); gr.addColorStop(dk ? 0.985 : 0.88, '#000'); gr.addColorStop(dk ? 1 : 0.99, 'rgba(0,0,0,0)'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = gr; q.fillRect(0, 0, t.width, t.height);
       g.drawImage(t, tx(CUPBOX[0]), ty(CUPBOX[1]));
     }
     if (im[1]) { var w = COAT[2] * f, h = COAT[3] * f, a = im[1].naturalWidth / im[1].naturalHeight, w2 = Math.min(w, h * a), h2 = w2 / a; sh(5, 9, 8, 'rgba(63,52,46,.28)'); g.drawImage(im[1], tx(COAT[0]) + (w - w2) / 2, ty(COAT[1]) + (h - h2) / 2, w2, h2); }
