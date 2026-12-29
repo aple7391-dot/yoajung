@@ -1850,15 +1850,28 @@ function composeX() {
   return Promise.all([VV.img(VV.FSRC[s.floor]), s.nap === 'none' ? null : VV.img(VV.NSRC[s.nap]), fonts]).then(function (r) {
     g.fillStyle = v.floorC; g.fillRect(0, 0, 1200, 600); var f = r[0], n = r[1], k;
     if (f) { k = Math.max(1200 / f.naturalWidth, 600 / f.naturalHeight) * 1.25; g.drawImage(f, 600 - f.naturalWidth * k / 2, 300 - f.naturalHeight * k / 2, f.naturalWidth * k, f.naturalHeight * k); }
-    if (n) { g.save(); g.shadowColor = 'rgba(63,52,46,.12)'; g.shadowBlur = 16; g.shadowOffsetX = 4; g.shadowOffsetY = 10; g.drawImage(n, -30, -170, 940, 940); g.restore(); }
-    return VV.paintCup(g, me, 440, 300, 325, [{ cx: 122, cy: 512, s: 150 }, { cx: 42, cy: 372, s: 150 }, { cx: 48, cy: 214, s: 150 }]);
+    if (n) { g.save(); g.shadowColor = 'rgba(63,52,46,.12)'; g.shadowBlur = 16; g.shadowOffsetX = 4; g.shadowOffsetY = 10; g.drawImage(n, -57, -62, 724, 724); g.restore(); }
+    // 글자 칸은 이름 8자가 한 줄에 크게 들어가는 너비. 더 길면 두 줄로 나눈다: 뜻이 끊기는 곳(· , +) → 띄어쓰기 → 글자 순서
+    var X = 692, W = 448, w = function (t) { return g.measureText(t).width; }, font = function (b, z) { g.font = b + ' ' + z + 'px ' + F; };
+    var halve = function (t, at) {
+      var best = null;
+      for (var i = 1; i < t.length; i++) if (at.test(t[i - 1])) { var a = t.slice(0, i).replace(/[ ·]+$/, ''), b = t.slice(i).trim(), m = Math.max(w(a), w(b)); if (a && b && (!best || m < best.m)) best = { m: m, L: [a, b] }; }
+      return best && best.m <= W ? best.L : null;
+    };
+    var lay = function (t, b, max, one, mid, min) {
+      var z, L; for (z = max; z >= one; z -= 2) { font(b, z); if (w(t) <= W) return { z: z, L: [t] }; }
+      var by = [[/[·,+]/, mid], [/[ ·]/, min], [/./, min]];
+      for (var k = 0; k < 3; k++) for (z = max; z >= by[k][1]; z -= 2) { font(b, z); if ((L = halve(t, by[k][0]))) return { z: z, L: L }; }
+      return { z: min, L: [t] };
+    };
+    var N = lay(v.name, 800, 76, 56, 50, 40), D = lay(v.desc, 500, 34, 32, 30, 28);
+    // 미니컵은 글 바로 아래, 글과 왼쪽을 맞춰 나란히 붙인다. 글과 미니컵을 한 묶음으로 세로 가운데에 둔다
+    var m = Math.min(3, me.sides().length), Q = m > 2 ? 149 : 176, H = N.L.length * N.z * 1.2 + 14 + D.L.length * D.z * 1.4, y = 300 - (H + (m ? 36 + Q : 0)) / 2, my = y + H + 36 + Q / 2;
+    g.textAlign = 'left'; g.shadowColor = v.floorC; g.shadowBlur = 18;
+    [[N, 800, 1.2, '#231B18'], [D, 500, 1.4, '#5E5A62']].forEach(function (r) { var b = r[0], h = b.z * r[2]; font(r[1], b.z); g.fillStyle = r[3]; b.L.forEach(function (t) { g.fillText(t, X, y + h / 2 + b.z * 0.36); y += h; }); y += 14; });
+    g.shadowBlur = 0; g.shadowColor = 'rgba(0,0,0,0)';
+    return VV.paintCup(g, me, 305, 300, 250, [0, 1, 2].map(function (k) { return { cx: X + Q / 2 + k * Q, cy: my, s: Q }; }));
   }).then(function () {
-    var wrap = function (t, w) { var out = [], l = ''; t.split(' ').forEach(function (x) { var n = l ? l + ' ' + x : x; if (l && g.measureText(n).width > w) { out.push(l); l = x; } else l = n; }); return l ? out.concat(l) : out; }, wide = function (L) { return Math.max.apply(null, L.map(function (x) { return g.measureText(x).width; })); };
-    var X = 896, W = 276, z = 64, L, D, y, set = function (n, least) { z = 64; do { z -= 2; g.font = '800 ' + z + 'px ' + F; L = n > 1 ? wrap(v.name, W) : [v.name]; } while (z > least && (wide(L) > W || L.length > n)); return wide(L) <= W; };
-    if (!set(1, 46)) set(2, 26);
-    g.font = '500 27px ' + F; D = wrap(v.desc, W).slice(0, 4); y = 300 - (L.length * z * 1.2 + 16 + D.length * 38) / 2 + z * 0.95;
-    g.textAlign = 'left'; g.shadowColor = v.floorC; g.shadowBlur = 18; g.fillStyle = '#231B18'; g.font = '800 ' + z + 'px ' + F; L.forEach(function (x) { g.fillText(x, X, y); y += z * 1.2; });
-    y += 44 - z * 0.95; g.fillStyle = '#5E5A62'; g.font = '500 27px ' + F; D.forEach(function (x) { g.fillText(x, X, y); y += 38; });
     return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
   });
 }
