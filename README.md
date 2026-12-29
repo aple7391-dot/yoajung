@@ -11,3 +11,11 @@
 - `api/feedback.js` 피드백 메일: `SMTP_USER`, `SMTP_PASS`, `FEEDBACK_TO`
 - `api/recipe.js`, `api/r.js` 레시피 썸네일(공유 링크 미리보기), `api/order.js` 주문 번호: Vercel Blob 스토어를 프로젝트에 연결해야 생기는 `BLOB_READ_WRITE_TOKEN`
   - 없으면 주문 번호 없이 나오고, 레시피 링크 미리보기는 기본 og.png로 나옵니다.
+
+## 테스트 모드
+
+주소 뒤에 `?test=1`을 붙이면 그 탭을 닫을 때까지 주문 번호, 레시피 횟수, 통계에 잡히지 않습니다. `?test=0`으로 끕니다. 공유용 그림과 의견 메일은 실제로 저장되고 보내집니다(메일 제목에 `[테스트]`).
+
+## 창의점수
+
+`api/order.js`가 주문 번호와 함께 레시피별 횟수를 `counters/orders.json`에 셉니다. 쉘, 토핑, 시럽이 같으면 같은 레시피이고, 먼저 만든 사람이 많을수록 점수가 내려갑니다.

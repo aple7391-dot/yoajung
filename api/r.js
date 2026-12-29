@@ -51,8 +51,8 @@ module.exports = async (req, res) => {
     '<script>location.replace(' + JSON.stringify(target) + ')</script>' +
     '</head><body><a href="' + target + '">레시피 보기</a></body></html>';
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  // 썸네일이 아직 없으면 캐시하지 않아서, 올라간 뒤 다시 긁을 때 바로 반영
-  res.setHeader('Cache-Control', image ? 'public, s-maxage=86400' : 'no-store');
+  // 기본 그림과 X 그림이 둘 다 있을 때만 캐시한다. 하나라도 늦게 올라오면 다시 긁을 때 바로 반영되게
+  res.setHeader('Cache-Control', image && wide ? 'public, s-maxage=86400' : 'no-store');
   res.statusCode = 200;
   res.end(html);
 };

@@ -42,7 +42,7 @@ module.exports = async (req, res) => {
     await transport.sendMail({
       from: `"요아정 주문 체험" <${process.env.SMTP_USER}>`,
       to: process.env.FEEDBACK_TO,
-      subject: `[요아정] ${LABEL[type]}: ${text.slice(0, 30)}`,
+      subject: `[요아정]${body.test === true ? '[테스트]' : ''} ${LABEL[type]}: ${text.slice(0, 30)}`,
       text: `${LABEL[type]}\n\n${text}\n\n---\n주문 내용\n${order}\n\n보낸 시각: ${new Date().toISOString()}`,
     });
     return res.status(200).json({ ok: true });
