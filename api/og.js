@@ -4,7 +4,7 @@ const { get } = require('@vercel/blob');
 
 module.exports = async (req, res) => {
   const key = String((req.query && req.query.k) || '').replace(/\.png$/, '');
-  if (!/^[0-9a-f]{24}$/.test(key)) { res.statusCode = 404; return res.end(); }
+  if (!/^[0-9a-f]{24}(-x)?$/.test(key)) { res.statusCode = 404; return res.end(); }
   const r = await get('recipes/' + key + '.png', { access: 'private' }).catch(() => null);
   if (!r || r.statusCode !== 200) { res.statusCode = 302; res.setHeader('Location', '/og.png'); return res.end(); }
   const buf = Buffer.from(await new Response(r.stream).arrayBuffer());

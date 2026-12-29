@@ -22,10 +22,11 @@ module.exports = async (req, res) => {
   let code = String((req.query && req.query.c) || '');
   if (SHORT_RE.test(code)) code = await longCode(code);
   if (!CODE_RE.test(code)) { res.statusCode = 302; res.setHeader('Location', SITE + '/'); return res.end(); }
-  let image = null;
+  let image = null, wide = null;
   if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
-    const found = await head(pathFor(code)).catch(() => null);
+    const [found, foundX] = await Promise.all([head(pathFor(code)).catch(() => null), head(pathFor(code, true)).catch(() => null)]);
     if (found) image = SITE + '/og/' + keyFor(code);
+    if (foundX) wide = SITE + '/og/' + keyFor(code) + '-x';   // X에는 시럽이 크게 보이는 가로 그림
   }
   // 원래 어디서 눌렀는지(카톡·X 등)를 잃지 않게 이전 주소를 ref로 넘긴다
   const referer = String(req.headers.referer || req.headers.referrer || '');
@@ -45,7 +46,7 @@ module.exports = async (req, res) => {
     '<meta property="og:url" content="' + SITE + '/r/' + String(req.query.c) + '">' +
     '<meta property="og:image" content="' + og + '">' +
     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' +
-    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + og + '">' +
+    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + (wide || og) + '">' +
     '<meta http-equiv="refresh" content="0;url=' + target + '">' +
     '<script>location.replace(' + JSON.stringify(target) + ')</script>' +
     '</head><body><a href="' + target + '">레시피 보기</a></body></html>';
