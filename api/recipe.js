@@ -29,9 +29,9 @@ module.exports = async (req, res) => {
   if (!CODE_RE.test(code)) return res.status(400).json({ ok: false });
   const pathname = pathFor(code, req.query.v === 'x');
   try {
-    // 짧은 주소용: 해시 → 원래 코드
+    // 짧은 주소용: 해시 → 원래 코드. 두 그림이 동시에 오므로 겹치지 않게 기본 그림 쪽에서만 저장한다
     const sp = 'recipes/s/' + shortFor(code) + '.txt';
-    if (!(await head(sp).catch(() => null))) await put(sp, code, { access: 'private', contentType: 'text/plain', addRandomSuffix: false });
+    if (req.query.v !== 'x' && !(await head(sp).catch(() => null))) await put(sp, code, { access: 'private', contentType: 'text/plain', addRandomSuffix: false });
     const found = await head(pathname).catch(() => null);
     if (found) return res.status(200).json({ ok: true, cached: true });
     const buf = await readBody(req);
