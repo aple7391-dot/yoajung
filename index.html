@@ -1843,36 +1843,36 @@ function composeOG() {
   });
 }
 // 같은 조합은 한 번만 올린다. 실패하면 다음에 다시 시도한다
-// X(트위터) 카드 1200×600: 직접 그린 시럽이 주인공. 고른 배경과 깔개 위에 컵을 크게 놓는다
+// X(트위터) 카드 1200×600: 시럽 색 면이 사선으로 화면을 가르고, 고른 토핑이 그 뒤에서 튀어나온다. 직접 그린 시럽이 주인공
+function xText(g, W, big) {
+  var F = '"Pretendard Variable", Pretendard, sans-serif', w = function (t) { return g.measureText(t).width; }, font = function (b, z) { g.font = b + ' ' + z + 'px ' + F; };
+  var halve = function (t, at) { var best = null; for (var i = 1; i < t.length; i++) if (at.test(t[i - 1])) { var a = t.slice(0, i).replace(/[ ·]+$/, ''), b = t.slice(i).trim(), m = Math.max(w(a), w(b)); if (a && b && (!best || m < best.m)) best = { m: m, L: [a, b] }; } return best && best.m <= W ? best.L : null; };
+  var lay = function (t, b, max, one, mid, min) { var z, L; for (z = max; z >= one; z -= 2) { font(b, z); if (w(t) <= W) return { z: z, L: [t] }; } var by = [[/[·,+]/, mid], [/[ ·]/, min], [/./, min]]; for (var k = 0; k < 3; k++) for (z = max; z >= by[k][1]; z -= 2) { font(b, z); if ((L = halve(t, by[k][0]))) return { z: z, L: L }; } return { z: min, L: [t] }; };
+  var v = comp.renderVals(), N = lay(v.name, 800, big, 56, 50, 40), D = lay(v.desc, 500, 34, 32, 30, 26);
+  return { h: N.L.length * N.z * 1.18 + 16 + D.L.length * D.z * 1.4, draw: function (X, y, c1, c2) { g.textAlign = 'left'; [[N, 800, 1.18, c1], [D, 500, 1.4, c2]].forEach(function (r) { var b = r[0], h = b.z * r[2]; font(r[1], b.z); g.fillStyle = r[3]; b.L.forEach(function (t) { g.fillText(t, X, y + h / 2 + b.z * 0.36); y += h; }); y += 16; }); } };
+}
+function xStart() {
+  var c = document.createElement('canvas'); c.width = 1200; c.height = 600; var ids = comp.state.sel.map(function (x) { return x.id; }).slice(0, 4), F = '"Pretendard Variable", Pretendard, sans-serif', urls = []; ids.forEach(function (id) { urls.push(V.T[id].pieces[0]); });
+  return Promise.all([Promise.all(urls.map(function (u) { return V.img(u); })), Promise.all(['500', '800'].map(function (w) { return document.fonts && document.fonts.load(w + ' 40px ' + F, '요아정'); })).catch(function () {})]).then(function (r) { r[0].forEach(function (z, i) { if (z) z._k = Math.max(0.5, Math.min(1, V.T[ids[i]].scale * 2.9)); }); return { c: c, g: c.getContext('2d'), p: r[0].filter(Boolean) }; });
+}
+function piece(g, z, x, y, s, a) { var k = s * z._k / Math.max(z.naturalWidth, z.naturalHeight); g.save(); g.shadowColor = 'rgba(40,20,20,.28)'; g.shadowBlur = 18; g.shadowOffsetX = 6; g.shadowOffsetY = 14; g.translate(x, y); g.rotate(a); g.drawImage(z, -z.naturalWidth * k / 2, -z.naturalHeight * k / 2, z.naturalWidth * k, z.naturalHeight * k); g.restore(); }
+function tilt(g, x, y, r, a) { g.save(); g.translate(x, y); g.rotate(a); g.translate(-x, -y); g.save(); g.shadowColor = 'rgba(40,20,20,.30)'; g.shadowBlur = 44; g.shadowOffsetX = 14; g.shadowOffsetY = 26; g.fillStyle = '#EFE9E1'; g.beginPath(); g.arc(x, y, r * 0.96, 0, 7); g.fill(); g.restore(); return V.paintCup(g, comp, x, y, r, []).then(function () { g.restore(); }); }
+function minis(g, X, y, Q, gap) { return V.paintCup(g, comp, -5000, 300, 250, [0, 1, 2].map(function (k) { return { cx: X + Q / 2 + k * (Q + gap), cy: y + Q / 2, s: Q }; })); }
+function mixc(a, b, t) { return a.map(function (x, i) { return Math.round(x + (b[i] - x) * t); }); }
+function rgb(a) { return 'rgb(' + a.join(',') + ')'; }
+function hex(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
 function composeX() {
-  var c = document.createElement('canvas'); c.width = 1200; c.height = 600; var g = c.getContext('2d'), v = comp.renderVals(), me = comp, VV = V, s = me.state, F = '"Pretendard Variable", Pretendard, sans-serif';
-  var fonts = document.fonts ? Promise.all(['500', '800'].map(function (w) { return document.fonts.load(w + ' 40px ' + F, '요아정'); })).catch(function () {}) : 0;
-  return Promise.all([VV.img(VV.FSRC[s.floor]), s.nap === 'none' ? null : VV.img(VV.NSRC[s.nap]), fonts]).then(function (r) {
-    g.fillStyle = v.floorC; g.fillRect(0, 0, 1200, 600); var f = r[0], n = r[1], k;
-    if (f) { k = Math.max(1200 / f.naturalWidth, 600 / f.naturalHeight) * 1.25; g.drawImage(f, 600 - f.naturalWidth * k / 2, 300 - f.naturalHeight * k / 2, f.naturalWidth * k, f.naturalHeight * k); }
-    if (n) { g.save(); g.shadowColor = 'rgba(63,52,46,.12)'; g.shadowBlur = 16; g.shadowOffsetX = 4; g.shadowOffsetY = 10; g.drawImage(n, -57, -62, 724, 724); g.restore(); }
-    // 글자 칸은 이름 8자가 한 줄에 크게 들어가는 너비. 더 길면 두 줄로 나눈다: 뜻이 끊기는 곳(· , +) → 띄어쓰기 → 글자 순서
-    var X = 692, W = 448, w = function (t) { return g.measureText(t).width; }, font = function (b, z) { g.font = b + ' ' + z + 'px ' + F; };
-    var halve = function (t, at) {
-      var best = null;
-      for (var i = 1; i < t.length; i++) if (at.test(t[i - 1])) { var a = t.slice(0, i).replace(/[ ·]+$/, ''), b = t.slice(i).trim(), m = Math.max(w(a), w(b)); if (a && b && (!best || m < best.m)) best = { m: m, L: [a, b] }; }
-      return best && best.m <= W ? best.L : null;
-    };
-    var lay = function (t, b, max, one, mid, min) {
-      var z, L; for (z = max; z >= one; z -= 2) { font(b, z); if (w(t) <= W) return { z: z, L: [t] }; }
-      var by = [[/[·,+]/, mid], [/[ ·]/, min], [/./, min]];
-      for (var k = 0; k < 3; k++) for (z = max; z >= by[k][1]; z -= 2) { font(b, z); if ((L = halve(t, by[k][0]))) return { z: z, L: L }; }
-      return { z: min, L: [t] };
-    };
-    var N = lay(v.name, 800, 76, 56, 50, 40), D = lay(v.desc, 500, 34, 32, 30, 28);
-    // 미니컵은 글 바로 아래, 글과 왼쪽을 맞춰 나란히 붙인다. 글과 미니컵을 한 묶음으로 세로 가운데에 둔다
-    var m = Math.min(3, me.sides().length), Q = m > 2 ? 149 : 176, H = N.L.length * N.z * 1.2 + 14 + D.L.length * D.z * 1.4, y = 300 - (H + (m ? 36 + Q : 0)) / 2, my = y + H + 36 + Q / 2;
-    g.textAlign = 'left'; g.shadowColor = v.floorC; g.shadowBlur = 18;
-    [[N, 800, 1.2, '#231B18'], [D, 500, 1.4, '#5E5A62']].forEach(function (r) { var b = r[0], h = b.z * r[2]; font(r[1], b.z); g.fillStyle = r[3]; b.L.forEach(function (t) { g.fillText(t, X, y + h / 2 + b.z * 0.36); y += h; }); y += 14; });
-    g.shadowBlur = 0; g.shadowColor = 'rgba(0,0,0,0)';
-    return VV.paintCup(g, me, 305, 300, 250, [0, 1, 2].map(function (k) { return { cx: X + Q / 2 + k * Q, cy: my, s: Q }; }));
-  }).then(function () {
-    return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+  return xStart().then(function (o) {
+    var g = o.g, sy = comp.state.syrup && V.SYR[comp.state.syrup], col = sy ? mixc(sy.thin, sy.thick, sy.id === 'choco' ? 0.28 : 0.5) : mixc(hex(comp.renderVals().floorC), hex(comp.renderVals().floorC).map(function (x) { return x * x * x / 65025; }), 0.6), lum = (0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2]) / 255, dark = lum > 0.55, T0 = 590, T1 = 730;
+    g.fillStyle = rgb(mixc(hex(comp.renderVals().floorC), [255, 255, 255], 0.35)); g.fillRect(0, 0, 1200, 600);
+    var n = o.p.length, at = [[640, 70, 190, -0.5], [1130, 70, 170, 0.5], [1140, 540, 190, -0.3], [735, 545, 180, 0.4]];
+    if (n) at.forEach(function (a, i) { piece(g, o.p[i % n], a[0], a[1], a[2], a[3]); });
+    return tilt(g, 915, 300, 268, 0.16).then(function () {
+      g.save(); g.shadowColor = 'rgba(40,20,20,.22)'; g.shadowBlur = 26; g.shadowOffsetX = 8; g.fillStyle = rgb(col); g.beginPath(); g.moveTo(-60, -60); g.lineTo(T0 - 14, -60); g.lineTo(T1 + 14, 660); g.lineTo(-60, 660); g.fill(); g.restore();
+      var m = Math.min(3, comp.sides().length), Q = m > 2 ? 132 : 150, gap = m > 2 ? 22 : 30, t = xText(g, 500, 84), y = 300 - (t.h + (m ? 48 + Q : 0)) / 2;
+      t.draw(64, y, dark ? '#231B18' : '#FFFFFF', dark ? '#5A4A40' : 'rgba(255,255,255,.86)');
+      return m ? minis(g, 62, y + t.h + 48, Q, gap) : null;
+    }).then(function () { return new Promise(function (ok) { o.c.toBlob(ok, 'image/png'); }); });
   });
 }
 var RECIPE_UP = {}, UP_OK = {};
