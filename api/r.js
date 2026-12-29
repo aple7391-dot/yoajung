@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
   const referer = String(req.headers.referer || req.headers.referrer || '');
   const fromElsewhere = referer && !/^https?:\/\/(www\.)?yoajung-ten\.vercel\.app/i.test(referer);
   const target = '/?r=' + code + (fromElsewhere ? '&ref=' + encodeURIComponent(referer.slice(0, 300)) : '');
-  const og = image || SITE + '/og.png';
+  const og = image || SITE + '/og.png?v=2';
   // 미리보기 제목 = 결과 이름, 설명 = 고정 한 줄
   let title = TITLE, desc = DESC;
   try { const d = JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')); if (d.nm) { title = String(d.nm).slice(0, 8).replace(/[<>"&]/g, ''); desc = '내가 만든 아이스크림 레시피 조합은 이거야'; } } catch (e) {}
