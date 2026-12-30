@@ -54,14 +54,18 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;-webkit
 @keyframes yjInIn{0%{opacity:0}100%{opacity:1}}@keyframes yjInOut{100%{transform:translateY(-104%)}}
 @keyframes yjInPop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.03);opacity:1}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#yj-intro,#yj-intro .logo,#yj-intro.out{animation:none}}
-#yj-bm-dialog{border:0;border-radius:24px;padding:24px;width:min(280px,calc(100% - 40px));text-align:center;color:#182b29;background:white;font-family:"Pretendard Variable",sans-serif;box-shadow:0 12px 36px #102d2933}
+#yj-bm-dialog{position:fixed;border:0;border-radius:24px;padding:24px;width:min(280px,calc(100% - 40px));text-align:center;color:#182b29;background:white;font-family:"Pretendard Variable",sans-serif;box-shadow:0 12px 36px #102d2933}
 #yj-bm-dialog[open]{animation:yjBmIn .2s ease-out}
 #yj-bm-dialog::backdrop{background:#102d2955}
 #yj-bm-dialog .wheel{width:30px;height:30px;margin:0 auto 12px;border:3px solid #d6f3f0;border-top-color:#168a85;border-radius:50%;animation:yjBmSpin .75s linear infinite}
 #yj-bm-dialog.help .wheel{animation:none;border-color:#2AC1BC}
 #yj-bm-dialog p{font-weight:800}
 #yj-bm-dialog small{display:block;color:#526461;margin:8px 0 12px;line-height:1.5}
-#yj-bm-dialog button,#yj-bm-dialog a{font-size:13px;font-weight:700;color:#146c68;padding:8px}
+#yj-bm-dialog button,#yj-bm-dialog a{font-size:15px;font-weight:700;color:#146c68;padding:12px}
+#yj-bm-dialog .bm-dismiss{display:block;width:100%;min-height:48px;margin-top:12px;border-radius:14px;background:#e8f5f3;color:#145e59}
+#yj-bm-dialog .bm-x{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:0;border-radius:50%;font-size:24px;line-height:1}
+#yj-bm-dialog .bm-store{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:underline}
+#yj-bm-dialog [hidden]{display:none!important}
 @keyframes yjBmSpin{to{transform:rotate(360deg)}}
 @keyframes yjBmIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#yj-bm-dialog[open],#yj-bm-dialog .wheel{animation:none;transition:none}}
@@ -684,8 +688,8 @@ var BAEMIN = (function () {
   if (and) return { href: 'intent://#Intent;scheme=baemin;package=com.sampleapp;S.browser_fallback_url=' + encodeURIComponent(store) + ';end', target: '_self', go: function () {} };
   return { href: 'baemin://', target: '_self', go: function () {
     var stop = function () { clearTimeout(t); document.removeEventListener('visibilitychange', hid); window.removeEventListener('pagehide', stop); }, hid = function () { if (document.hidden) stop(); };
-    var t = setTimeout(function () { stop(); location.href = store; }, 2500);
-    document.addEventListener('visibilitychange', hid); window.addEventListener('pagehide', stop);
+    var t = setTimeout(function () { stop(); location.href = store; }, 1400);
+    document.addEventListener('visibilitychange', hid); window.addEventListener('pagehide', stop); return stop;
   } };
 })();
 class Component extends DCLogic {
@@ -1991,7 +1995,7 @@ function vals(c) {
   o.sndOn = !soundOff; o.sndOff = soundOff; o.sndAria = soundOff ? '소리 켜기' : '소리 끄기';
   o.sndGo = flipSound = function () { soundOff = !soundOff; SND.on = !soundOff; try { localStorage.setItem('yj_sound', soundOff ? 'off' : 'on'); } catch (e) {} track(soundOff ? '소리 끄기' : '소리 켜기', {}); if (soundOff) hush(); else { unlockAudio(); soundScoop(0); } draw(comp); };
   // 배민 바로가기: 결과를 본 사람('07 주문 완료 화면 진입') 중 몇 명이 눌렀는지 센다
-  var bm = o.bmGo; o.bmGo = function (e) { sendEvent('배민 바로가기 클릭', { '합계': comp.bill().sum, '토핑 개수': s.sel.length }, true); wentAt = 0; away = '배민에서 돌아옴'; showBaeminLoading(); if (bm) bm(e); };
+  var bm = o.bmGo; o.bmGo = function (e) { sendEvent('배민 바로가기 클릭', { '합계': comp.bill().sum, '토핑 개수': s.sel.length }, true); wentAt = 0; away = '배민에서 돌아옴'; showBaeminLoading(); if (bm) bmCancel = bm(e); };
   // 저장이나 공유가 실제로 끝났을 때만 화면이 saved를 켠다. 취소했거나 그냥 닫으면 묻지 않는다
   var sc = o.saveClose; o.saveClose = function () { var ok = comp.saved; comp.saved = false; sc(); if (ok) ask('저장', 700); };
   // 의견 칸
@@ -2010,27 +2014,36 @@ function dropQuery() { if (/[?&]r=/.test(location.search)) try { history.replace
 
 var bmDialog = document.createElement('dialog');
 bmDialog.id = 'yj-bm-dialog'; bmDialog.setAttribute('aria-label','배민 앱 실행 안내');
-bmDialog.innerHTML = '<div class="wheel" aria-hidden="true"></div><p role="status" id="yj-bm-status"></p><small id="yj-bm-detail"></small><a href="https://www.baemin.com/" target="_blank" rel="noopener" hidden>배민 웹으로 이동</a><button type="button">닫기</button>';
+var bmIos = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+var bmAndroid = /Android/i.test(navigator.userAgent);
+var bmStore = bmIos ? 'https://apps.apple.com/kr/app/id378084485' : bmAndroid ? 'https://play.google.com/store/apps/details?id=com.sampleapp' : 'https://www.baemin.com/';
+bmDialog.innerHTML = '<button class="bm-x" type="button" aria-label="닫기">×</button><div class="wheel" aria-hidden="true"></div><p role="status" id="yj-bm-status"></p><small id="yj-bm-detail"></small><a class="bm-store" target="_blank" rel="noopener"></a><button class="bm-dismiss" type="button">닫기</button>';
+bmDialog.querySelector('a').href = bmStore;
+bmDialog.querySelector('a').textContent = bmIos ? 'App Store에서 열기' : bmAndroid ? 'Google Play에서 열기' : '배민 웹으로 이동';
 document.body.appendChild(bmDialog);
-var bmTimer;
+var bmTimer, bmCancel;
 function showBaeminLoading() {
   clearTimeout(bmTimer); bmDialog.classList.remove('help');
-  bmDialog.querySelector('p').textContent = '배민 앱 여는 중';
-  bmDialog.querySelector('small').textContent = '앱 실행을 요청하고 있어요.';
-  bmDialog.querySelector('a').hidden = true;
+  bmDialog.querySelector('p').textContent = bmIos || bmAndroid ? '배민 앱 여는 중' : '배민 웹 열기';
+  bmDialog.querySelector('small').textContent = bmIos || bmAndroid ? '앱이 열리지 않으면 아래에서 바로 이동할 수 있어요.' : '새 탭이 열리지 않았다면 아래 링크를 눌러 주세요.';
   if (!bmDialog.open) bmDialog.showModal();
+  if (!(bmIos || bmAndroid)) { bmDialog.classList.add('help'); return; }
   bmTimer = setTimeout(function () {
     bmDialog.classList.add('help');
     bmDialog.querySelector('p').textContent = '앱이 열리지 않았나요?';
-    bmDialog.querySelector('small').textContent = '브라우저에서 앱 실행을 허용했는지 확인해 주세요.';
-    bmDialog.querySelector('a').hidden = false;
-  }, 1800);
-  // 기존 바로가기 링크의 앱 실행 및 스토어 이동 동작을 유지한다.
+  }, 900);
 }
-bmDialog.querySelector('button').addEventListener('click', function () { bmDialog.close(); });
-bmDialog.addEventListener('close', function () { clearTimeout(bmTimer); });
-document.addEventListener('visibilitychange', function () { if (document.hidden && bmDialog.open) bmDialog.close(); });
-window.addEventListener('pageshow', function () { if (bmDialog.open) bmDialog.close(); });
+function closeBaeminLoading() {
+  clearTimeout(bmTimer);
+  if (typeof bmCancel === 'function') bmCancel();
+  bmCancel = null;
+  if (bmDialog.open) bmDialog.close();
+}
+bmDialog.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', closeBaeminLoading); });
+bmDialog.addEventListener('close', closeBaeminLoading);
+bmDialog.querySelector('a').addEventListener('click', closeBaeminLoading);
+document.addEventListener('visibilitychange', function () { if (document.hidden) closeBaeminLoading(); });
+window.addEventListener('pageshow', closeBaeminLoading);
 
 var introOn = false, _edge = '', flipSound = null, introEl = document.getElementById('yj-intro'), introT = 0;
 function introSound() { var b = document.getElementById('yj-in-snd'); b.className = soundOff ? 'off' : 'on'; b.setAttribute('aria-label', soundOff ? '소리 켜기' : '소리 끄기'); }
