@@ -31,6 +31,22 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
 #iconGrid{left:200px;top:294px}
 #iconDock{left:302.4px;top:746px}
 
+/* 배민 바로가기 */
+#baeminShortcut{left:102px;top:294px}
+#baeminShortcut .bm-icon{width:60px;height:60px;border-radius:14px;background:#2AC1BC;color:#172827;display:grid;place-items:center;font-size:22px;font-weight:900;letter-spacing:-2px;transition:transform .16s,filter .16s}
+#baeminShortcut:active .bm-icon,#baeminShortcut.launching .bm-icon{transform:scale(.88);filter:brightness(.9)}
+#baeminShortcut:focus-visible .bm-icon{box-shadow:0 0 0 3px #fff,0 0 0 5px #0A7CFF}
+#baeminLaunch{position:absolute;inset:0;z-index:25;display:grid;place-items:center;background:rgba(18,42,40,.3);opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+#baeminLaunch.visible{opacity:1;visibility:visible;transition:opacity .18s}
+.bm-panel{width:260px;padding:24px 20px;border-radius:24px;background:#fff;color:#182b29;text-align:center;box-shadow:0 12px 36px #102d2933}
+.bm-spinner{width:30px;height:30px;border:3px solid #d6f3f0;border-top-color:#168a85;border-radius:50%;margin:0 auto 14px;animation:bm-spin .75s linear infinite}
+@keyframes bm-spin{to{transform:rotate(360deg)}}
+.bm-panel p{margin:0;font-size:15px;font-weight:700}
+.bm-panel small{display:block;margin:8px 0 14px;font-size:12px;color:#526461;line-height:1.5}
+.bm-panel a,.bm-panel button{font-size:13px;font-weight:700;color:#146c68;padding:8px}
+.bm-panel a{text-decoration:underline}
+#baeminLaunch.help .bm-spinner{animation:none;border-color:#2AC1BC}
+@media (prefers-reduced-motion:reduce){#baeminLaunch,#baeminLaunch.visible,#baeminShortcut .bm-icon{transition:none}.bm-spinner{animation:none;border-color:#168a85}}
 /* 앱: 누른 아이콘 자리에서 커지며 열리고, 홈 바를 누르면 그 자리로 돌아감 */
 #app{position:absolute;inset:0;z-index:20;background:#FCE4EF;opacity:0;visibility:hidden;transform:scale(.15);border-radius:40px;overflow:hidden;
   transition:transform .42s var(--ease),opacity .25s var(--ease),visibility 0s .42s,background .25s}
@@ -61,6 +77,16 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
       <button class="yj" id="iconGrid" type="button" aria-label="요아정 열기"><img src="apple-touch-icon.png" alt=""><span aria-hidden="true">요아정</span></button>
       <button class="yj" id="iconDock" type="button" aria-label="요아정 열기"><img src="apple-touch-icon.png" alt=""></button>
 
+      <button class="yj" id="baeminShortcut" type="button" aria-label="배달의민족 앱 열기"><b class="bm-icon" aria-hidden="true">배민</b><span aria-hidden="true">배민</span></button>
+      <div id="baeminLaunch" aria-hidden="true">
+        <div class="bm-panel">
+          <div class="bm-spinner" aria-hidden="true"></div>
+          <p id="bmStatus" role="status" aria-live="polite"></p>
+          <small id="bmHint"></small>
+          <a id="bmWeb" href="https://www.baemin.com/" target="_blank" rel="noopener" hidden>배민 웹으로 이동</a>
+          <button id="bmClose" type="button">닫기</button>
+        </div>
+      </div>
       <section id="app" aria-label="요아정" inert>
         <div class="splash" aria-hidden="true"><img src="apple-touch-icon.png" alt=""></div>
         <div id="appStatus" aria-hidden="true">
@@ -86,6 +112,38 @@ button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inhe
   // 창 크기에 맞춰 기기 전체를 줄임 (폰에서 열어도 목업째 보임)
   function fit() { var k = Math.min(1, (window.innerHeight - 32) / 932, (window.innerWidth - 16) / 473); device.style.transform = 'scale(' + k + ')'; }
   window.addEventListener('resize', fit); fit();
+
+  var bm = document.getElementById('baeminShortcut'), launch = document.getElementById('baeminLaunch');
+  var bmTimer = null, bmStatus = document.getElementById('bmStatus'), bmHint = document.getElementById('bmHint');
+  var bmWeb = document.getElementById('bmWeb'), bmClose = document.getElementById('bmClose');
+  function resetBaemin() {
+    clearTimeout(bmTimer); bmTimer = null;
+    launch.classList.remove('visible', 'help'); launch.setAttribute('aria-hidden', 'true');
+    bm.classList.remove('launching'); bmStatus.textContent = ''; bmHint.textContent = '';
+    bmWeb.hidden = true;
+  }
+  bm.addEventListener('click', function () {
+    if (bmTimer) return;
+    bm.classList.add('launching'); launch.classList.add('visible'); launch.setAttribute('aria-hidden', 'false');
+    bmStatus.textContent = '배민 앱 여는 중'; bmHint.textContent = '앱 실행을 요청하고 있어요.';
+    bmWeb.hidden = true;
+    bmClose.focus({ preventScroll: true });
+    bmTimer = setTimeout(function () {
+      bmTimer = null; bm.classList.remove('launching'); launch.classList.add('help');
+      bmStatus.textContent = '앱이 열리지 않았나요?';
+      bmHint.textContent = '브라우저에서 앱 실행을 허용했는지 확인해 주세요.';
+      bmWeb.hidden = false;
+    }, 1800);
+    // 사용자 탭 안에서 실행해야 모바일 브라우저가 외부 앱 요청을 허용한다.
+    window.location.href = 'baemin://';
+  });
+  bmClose.addEventListener('click', function () { resetBaemin(); bm.focus({ preventScroll: true }); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) resetBaemin(); });
+  window.addEventListener('pagehide', resetBaemin);
+  window.addEventListener('pageshow', resetBaemin);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && launch.classList.contains('visible')) { resetBaemin(); bm.focus({ preventScroll: true }); }
+  });
 
   function originAt(btn) {
     var img = btn.querySelector('img');
