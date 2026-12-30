@@ -81,20 +81,6 @@ li+li .store{border-top:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translate(-50%,8px);opacity:0;pointer-events:none;background:rgba(35,27,24,.92);color:#FFF;font-size:14px;line-height:20px;font-weight:600;padding:10px 16px;border-radius:12px;transition:.2s;white-space:nowrap;z-index:40}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.dock,.toast{transition:none}}
-.baemin-link{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;min-height:52px;border-radius:16px;background:#2AC1BC;color:#102b29;font-weight:800;text-decoration:none;transition:transform .16s,filter .16s}
-.baemin-link:active{transform:scale(.97);filter:brightness(.94)}
-.baemin-link:focus-visible,.bm-dialog button:focus-visible,.bm-dialog a:focus-visible{outline:3px solid #146c68;outline-offset:3px}
-.bm-dialog{border:0;border-radius:24px;padding:24px;width:min(280px,calc(100% - 40px));text-align:center;color:#182b29;background:white;box-shadow:0 12px 36px #102d2933}
-.bm-dialog[open]{animation:bm-in .2s ease-out}
-.bm-dialog::backdrop{background:#102d2955}
-.bm-wheel{width:30px;height:30px;margin:0 auto 12px;border:3px solid #d6f3f0;border-top-color:#168a85;border-radius:50%;animation:bm-turn .75s linear infinite}
-.bm-dialog.help .bm-wheel{animation:none;border-color:#2AC1BC}
-.bm-dialog p{font-weight:800;margin:0}
-.bm-dialog small{display:block;color:#526461;margin:8px 0 12px;line-height:1.5}
-.bm-dialog button,.bm-dialog a{font-size:13px;font-weight:700;color:#146c68;padding:8px}
-@keyframes bm-turn{to{transform:rotate(360deg)}}
-@keyframes bm-in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.baemin-link,.bm-dialog[open],.bm-wheel{animation:none;transition:none}.bm-wheel{border-color:#168a85}}
 </style>
 </head>
 <body>
@@ -136,8 +122,6 @@ li+li .store{border-top:1px solid var(--line)}
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="#9A949E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
 
-    <a class="baemin-link" href="baemin://" id="baeminLink"><span aria-hidden="true">배민</span> 배민 바로가기 <span aria-hidden="true">↗</span></a>
-
     <section class="stores" aria-labelledby="stores-h">
       <h2 id="stores-h">배달 가능 매장</h2>
       <ul>
@@ -153,13 +137,6 @@ li+li .store{border-top:1px solid var(--line)}
 <div class="dock" id="dock" aria-hidden="true">
   <a class="order-btn" href="/" tabindex="-1">주문하기</a>
 </div>
-<dialog class="bm-dialog" id="bmDialog" aria-label="배민 앱 실행 안내">
-  <div class="bm-wheel" aria-hidden="true"></div>
-  <p id="bmMessage" role="status" aria-live="polite"></p>
-  <small id="bmDetail"></small>
-  <a id="bmWebsite" href="https://www.baemin.com/" target="_blank" rel="noopener" hidden>배민 웹으로 이동</a>
-  <button type="button" id="bmDismiss">닫기</button>
-</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -170,33 +147,6 @@ li+li .store{border-top:1px solid var(--line)}
     document.documentElement.style.setProperty('--st', m[1] + 'px'); document.documentElement.style.setProperty('--sb', m[2] + 'px');
     document.querySelectorAll('a[href="/"]').forEach(function (a) { a.setAttribute('href', '/?inset=' + m[1] + ',' + m[2]); });
   }
-  var bmLink = document.getElementById('baeminLink'), dialog = document.getElementById('bmDialog');
-  var bmMessage = document.getElementById('bmMessage'), bmDetail = document.getElementById('bmDetail');
-  var bmWebsite = document.getElementById('bmWebsite'), launchTimer;
-  function closeBaemin() {
-    clearTimeout(launchTimer);
-    if (dialog.open) dialog.close();
-    dialog.classList.remove('help');
-    bmWebsite.hidden = true;
-  }
-  bmLink.addEventListener('click', function (e) {
-    e.preventDefault();
-    clearTimeout(launchTimer);
-    dialog.classList.remove('help'); bmWebsite.hidden = true;
-    bmMessage.textContent = '배민 앱 여는 중';
-    bmDetail.textContent = '앱 실행을 요청하고 있어요.';
-    if (!dialog.open) dialog.showModal();
-    launchTimer = setTimeout(function () {
-      dialog.classList.add('help'); bmMessage.textContent = '앱이 열리지 않았나요?';
-      bmDetail.textContent = '브라우저에서 앱 실행을 허용했는지 확인해 주세요.';
-      bmWebsite.hidden = false;
-    }, 1800);
-    window.location.href = 'baemin://';
-  });
-  document.getElementById('bmDismiss').addEventListener('click', closeBaemin);
-  dialog.addEventListener('close', function () { clearTimeout(launchTimer); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) closeBaemin(); });
-  window.addEventListener('pageshow', closeBaemin);
   var toast = document.getElementById('toast'), tt;
   function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('on'); }, 1800); }
   document.querySelectorAll('[data-soon]').forEach(function (b) { b.addEventListener('click', function () { say('가상 주문에서는 주문하기만 쓸 수 있어요'); }); });
