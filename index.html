@@ -2006,7 +2006,7 @@ function vals(c) {
   var sc = o.saveClose; o.saveClose = function () { var ok = comp.saved; comp.saved = false; sc(); if (ok) ask('저장', 700); };
   // 의견 칸
   var fb = s.fb || ''; o.fbV = !!fb && res && !s.saveV && !s.shared; o.fbLink = res && !fb && !s.shared; o.fbAsk = fb === 'ask'; o.fbMore = fb === 'more' || fb === 'fail' || fb === 'sending'; o.fbThanks = fb === 'thanks'; o.fbBusy = fb === 'sending'; o.fbX = fb !== 'done';
-  o.fbTitle = { ask: '메뉴 고르는 데 도움이 됐나요?', thanks: '좋게 봐주셔서 고마워요', done: '고마워요, 잘 전달했어요', fail: '보내지 못했어요. 다시 보내주세요' }[fb] || (fbVote === '아쉬워요' ? '어떤 점이 아쉬웠나요?' : '하고 싶은 말이 있으면 적어주세요');
+  o.fbTitle = { ask: '메뉴 고르는 데 도움이 됐나요?', thanks: '좋게 봐주셔서 고마워요', done: '고마워요, 잘 전달했어요', fail: '보내지 못했어요. 다시 보내주세요' }[fb] || (fbVote === '아쉬워요' ? '알려주시면 바로 수정할게요' : '하고 싶은 말이 있으면 적어주세요');
   var vote = function (v, ev) { return function () { fbVote = v; fbText = ''; answered(true); track(ev, {}); comp.setState({ fb: v === '도움됐어요' ? 'thanks' : 'more' }); }; };
   o.fbWrite = function () { comp.setState({ fb: 'more' }); };
   o.fbUp = vote('도움됐어요', '피드백 · 좋아요'); o.fbDown = vote('아쉬워요', '피드백 · 아쉬워요');
