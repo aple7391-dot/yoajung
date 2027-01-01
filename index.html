@@ -725,7 +725,20 @@ Pour.prototype.coat = function (id, q) {
     self.draw(1); if (self.out > 0.5) { self.on = false; self.out = 0; self.hide(); h.setState({ sq: null }); h.coated(); return; } self.raf = requestAnimationFrame(f);
   });
 };
-function img(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+function img(src) {
+  // 화면과 저장 이미지에서 같은 이미지를 다시 읽지 않도록 공유한다.
+  var cache = globalThis.yjImageCache || (globalThis.yjImageCache = new Map());
+  if (cache.has(src)) return cache.get(src);
+  var pending = new Promise(function (resolve) {
+    var image = new Image();
+    image.onload = function () { resolve(image); };
+    image.onerror = function () { cache.delete(src); resolve(null); };
+    image.src = src;
+  });
+  cache.set(src, pending);
+  if (cache.size > 128) cache.delete(cache.keys().next().value);
+  return pending;
+}
 // 컵 용량: 과일 한도 / 시리얼 한도 / 과일이 있을 때 / 없을 때 / 전부 합쳐. 컵에 못 올라간 토핑은 미니컵으로 간다
 var LIM = { 1: [1, 2, 3, 4, 5], 2: [2, 2, 5, 6, 7], 3: [2, 3, 7, 8, 9], 4: [2, 2, 9, 10, 11] };
 function split(sel, size) {
@@ -917,7 +930,7 @@ class Component extends DCLogic {
     var list = RAW.filter(function (r) { return s.tab === 'top' ? r[0] !== 'fruit' : r[0] === s.tab; }).map(function (r) { return r[1]; }), pn = Math.ceil(list.length / PER), pg = Math.min(s.pg, pn - 1);
     var hm = this.home(), mp = miniPositions(this, 110 * c.f * hm[2], 41), open = !!s.rc, inl = M && res;
     var o = { hasBowl: M || s.step > 1, cup: s.pip || s.k !== DN[s.size] ? EMPTY : c.src, cupAlt: s.ice ? c.name + ' 컵' : '빈 컵', hasNap: s.nap !== 'none', napSrc: NSRC[s.nap] || NSRC.doily, floorB: 'url("' + FSRC[s.floor] + '")', floorC: FLOORS.filter(function (f) { return f[0] === s.floor; })[0][2],
-      matT: s.step === 1 && !M ? 'translate(' + (at[0] - CX) + 'px, ' + (at[1] - CY) + 'px) scale(' + (at[2] / BR * 0.735).toFixed(3) + ')' : 'translate(' + (hm[0] - CX) + 'px, ' + (hm[1] - CY) + 'px) scale(' + (0.6825 * hm[2]).toFixed(3) + ')',
+      matT: s.step === 1 && !M ? 'translate(' + (at[0] - CX) + 'px, ' + (at[1] - CY) + 'px) scale(' + (at[2] / BR * 0.87).toFixed(3) + ')' : 'translate(' + (hm[0] - CX) + 'px, ' + (hm[1] - CY) + 'px) scale(' + (0.87 * (this.big() ? ZOOM : c.f * hm[2])).toFixed(3) + ')',
       bowlT: 'translate(' + (hm[0] - CX) + 'px, ' + (hm[1] - CY) + 'px) scale(' + (res ? hm[2] * c.f : this.fit()).toFixed(3) + ')', coated: !!s.shell, coat: s.shell ? S[s.shell].coat : '', coatAlt: s.shell ? S[s.shell].name + ' 코팅' : '',
       coatClip: 'circle(' + Math.round(s.coatR) + 'px at ' + Math.round(s.coatAt[0] - COAT[0]) + 'px ' + Math.round(s.coatAt[1] - COAT[1]) + 'px)', coatT: s.coatR ? 'clip-path 1.5s cubic-bezier(.35,.45,.4,1)' : 'none', syrOp: s.syrup ? 1 : 0, syrAlt: s.syrup ? SYR[s.syrup].name + ' 시럽' : '',
       pieces: pieces, total: won(total) + '원', r1: bl.a, r2: bl.b.slice(0, max), r3: bl.d, billMore: bm > 0, billMoreText: '외 ' + bm + '개', chipV: !open && !inl && s.step !== 5 && (M || s.step !== 1), billV: open && !inl, rcTop: res ? '48px' : '120px', lastName: bl.all[bl.all.length - 1].name, lastPrice: bl.all[bl.all.length - 1].price,
@@ -1408,7 +1421,20 @@ Pour.prototype.coat = function (id, q) {
     self.draw(1); if (self.out > 0.5) { self.on = false; self.out = 0; self.hide(); h.setState({ sq: null }); h.coated(); return; } self.raf = requestAnimationFrame(f);
   });
 };
-function img(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+function img(src) {
+  // 화면과 저장 이미지에서 같은 이미지를 다시 읽지 않도록 공유한다.
+  var cache = globalThis.yjImageCache || (globalThis.yjImageCache = new Map());
+  if (cache.has(src)) return cache.get(src);
+  var pending = new Promise(function (resolve) {
+    var image = new Image();
+    image.onload = function () { resolve(image); };
+    image.onerror = function () { cache.delete(src); resolve(null); };
+    image.src = src;
+  });
+  cache.set(src, pending);
+  if (cache.size > 128) cache.delete(cache.keys().next().value);
+  return pending;
+}
 // 컵 용량: 과일 한도 / 시리얼 한도 / 과일이 있을 때 / 없을 때 / 전부 합쳐. 컵에 못 올라간 토핑은 미니컵으로 간다
 var LIM = { 1: [1, 2, 3, 4, 5], 2: [2, 2, 5, 6, 7], 3: [2, 3, 7, 8, 9], 4: [2, 2, 9, 10, 11] };
 function split(sel, size) {
@@ -1545,7 +1571,7 @@ class Component extends DCLogic {
     return Promise.all([Promise.all(srcs.map(function (u) { return u ? img(u) : null; })), fonts, Promise.all(ms.map(img)), Promise.all(got.map(function (x) { return img(x.src); }))]).then(function (r) {
       var im = r[0], mi = r[2], sh = function (x, y, b, col) { g.shadowOffsetX = x; g.shadowOffsetY = y; g.shadowBlur = b; g.shadowColor = col; }, off = function () { sh(0, 0, 0, 'rgba(0,0,0,0)'); };
       off(); g.fillStyle = '#F8D3E1'; g.fillRect(0, 0, 1080, G.H); if (im[0]) g.drawImage(im[0], (1080 - 4457) / 2, -648, 4457, 2600);
-      if (im[1]) { var m = MATS * 0.6825 * K * 1.03; g.drawImage(im[1], X0 - m / 2, Y0 - m / 2, m, m); }
+      if (im[1]) { var m = MATS * 0.87 * c.f * K * 1.03; g.drawImage(im[1], X0 - m / 2, Y0 - m / 2, m, m); }
       // 컵 (아래쪽 그림자는 화면과 같게 흐려 끊는다)
       var f = K * c.f, tx = function (x) { return X0 + (x - CX) * f; }, ty = function (y) { return Y0 + (y - CY) * f; };
       if (im[2]) {
@@ -1581,7 +1607,7 @@ class Component extends DCLogic {
     var hm = this.home(), mk = res ? 1 : 0.86, mp = this.tuck(hm[0], hm[1], 221 * c.f * hm[2], 67 * mk);
     var list = function (k) { return k === 'shell' ? SHELLS.map(function (x) { return self.item('shell', x[0]); }) : k === 'syrup' ? ['choco', 'condensed', 'caramel', 'peach'].map(function (i) { return self.item('syrup', i); }) : RAW.filter(function (r) { return r[0] === k; }).map(function (r) { return self.item('top', r[1]); }); };
     var o = { hasBowl: true, cup: s.pip || s.k !== DN[s.size] ? EMPTY : c.src, cupAlt: s.ice ? c.name + ' 컵' : '빈 컵', hasNap: s.nap !== 'none', napSrc: NSRC[s.nap] || NSRC.doily, floorB: 'url("' + FSRC[s.floor] + '")', floorC: FLOORS.filter(function (f) { return f[0] === s.floor; })[0][2],
-      matT: 'translate(' + (hm[0] - CX) + 'px, ' + (hm[1] - CY) + 'px) scale(' + (0.6825 * hm[2]).toFixed(3) + ')',
+      matT: 'translate(' + (hm[0] - CX) + 'px, ' + (hm[1] - CY) + 'px) scale(' + (0.87 * (this.big() ? ZOOM : c.f * hm[2])).toFixed(3) + ')',
       bowlT: 'translate(' + (hm[0] - CX) + 'px, ' + (hm[1] - CY) + 'px) scale(' + (res ? hm[2] * c.f : this.fit()).toFixed(3) + ')', coated: !!s.shell, coat: s.shell ? S[s.shell].coat : '', coatAlt: s.shell ? S[s.shell].name + ' 코팅' : '',
       coatClip: 'circle(' + Math.round(s.coatR) + 'px at ' + Math.round(s.coatAt[0] - COAT[0]) + 'px ' + Math.round(s.coatAt[1] - COAT[1]) + 'px)', coatT: s.coatR ? 'clip-path 1.5s cubic-bezier(.35,.45,.4,1)' : 'none', syrOp: s.syrup ? 1 : 0, syrAlt: s.syrup ? SYR[s.syrup].name + ' 시럽' : '',
       pieces: pieces, total: won(total) + '원',
