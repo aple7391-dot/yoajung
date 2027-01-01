@@ -3,8 +3,9 @@
   "private": true,
   "description": "요아정 주문 체험 정적 사이트 + 피드백 메일 함수",
   "dependencies": {
-    "nodemailer": "10.3.1",
-    "@vercel/blob": "2.8.0"
+    "@neondatabase/serverless": "1.2.2",
+    "@vercel/blob": "2.8.0",
+    "nodemailer": "10.3.1"
   },
   "scripts": {
     "postexport": "node scripts/apply-export-fixes.cjs"

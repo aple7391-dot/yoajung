@@ -9,7 +9,8 @@
 ## 서버 함수와 환경변수
 
 - `api/feedback.js` 피드백 메일: `SMTP_USER`, `SMTP_PASS`, `FEEDBACK_TO`
-- `api/recipe.js`, `api/r.js` 레시피 썸네일(공유 링크 미리보기), `api/order.js` 주문 번호: Vercel Blob 스토어를 프로젝트에 연결해야 생기는 `BLOB_READ_WRITE_TOKEN`
+- `api/recipe.js`, `api/r.js`, `api/og.js` 레시피 썸네일(공유 링크 미리보기), `api/order.js` 주문 번호: Vercel Storage에서 Neon(Postgres, 무료)을 프로젝트에 연결하면 생기는 `DATABASE_URL`. 표는 처음 쓸 때 `api/_db.js`가 만듭니다.
+  - 예전 Vercel Blob 스토어(`BLOB_STORE_ID`)는 옛 공유 링크를 읽을 때만 씁니다. 새로 저장하지 않습니다.
   - 없으면 주문 번호 없이 나오고, 레시피 링크 미리보기는 기본 og.png로 나옵니다.
 
 ## 테스트 모드
@@ -18,4 +19,4 @@
 
 ## 창의점수
 
-`api/order.js`가 주문 번호와 함께 레시피별 횟수를 `counters/orders.json`에 셉니다. 쉘, 토핑, 시럽이 같으면 같은 레시피이고, 먼저 만든 사람이 많을수록 점수가 내려갑니다.
+`api/order.js`가 주문 번호와 함께 레시피별 횟수를 데이터베이스에 셉니다. 쉘, 토핑, 시럽이 같으면 같은 레시피이고, 먼저 만든 사람이 많을수록 점수가 내려갑니다.
