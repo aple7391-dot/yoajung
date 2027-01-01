@@ -2095,7 +2095,7 @@ function composeOG() {
     });
     if (more > 0) { g.fillStyle = SUB; g.font = '600 32px ' + F; g.fillText(TR.more(more), L, y + 40); }
     g.fillStyle = '#E8DDE2'; g.fillRect(L, 482, R - L, 3); g.fillStyle = INK; g.font = '700 36px ' + F; g.fillText(TR.L('합계'), L, 548); g.fillStyle = PINK; g.font = '800 62px ' + F; g.textAlign = 'right'; g.fillText(v.total, R, 552);
-    return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+    return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', 0.9); });
   });
 }
 // 같은 조합은 한 번만 올린다. 실패하면 다음에 다시 시도한다
@@ -2129,7 +2129,7 @@ function composeX() {
       var m = Math.min(3, comp.sides().length), Q = m > 2 ? 132 : 150, gap = m > 2 ? 22 : 30, t = xText(g, 500, 84), y = 300 - (t.h + (m ? 48 + Q : 0)) / 2;
       t.draw(64, y, dark ? '#231B18' : '#FFFFFF', dark ? '#5A4A40' : 'rgba(255,255,255,.86)');
       return m ? minis(g, 62, y + t.h + 48, Q, gap) : null;
-    }).then(function () { return new Promise(function (ok) { o.c.toBlob(ok, 'image/png'); }); });
+    }).then(function () { return new Promise(function (ok) { o.c.toBlob(ok, 'image/jpeg', 0.9); }); });
   });
 }
 var RECIPE_UP = {}, UP_OK = {};

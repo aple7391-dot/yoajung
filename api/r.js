@@ -2,16 +2,30 @@
 // 카카오톡·인스타 같은 미리보기 봇에는 그 레시피 썸네일을 OG 이미지로 주고,
 // 사람은 바로 /?r=<코드> 레시피 화면으로 넘어간다.
 const { head, get } = require('@vercel/blob');
-const { pathFor, keyFor, CODE_RE, SHORT_RE } = require('./recipe');
+const { query, ready } = require('./_db');
+const { pathFor, imageId, keyFor, CODE_RE, SHORT_RE } = require('./recipe');
 
-// 짧은 주소 → 원래 코드. 공유 직후엔 아직 저장 중일 수 있어 잠깐씩 다시 확인
+// 짧은 주소 → [원래 코드, 예전 저장소에서 찾았는지]. 공유 직후엔 아직 저장 중일 수 있어 잠깐씩 다시 확인
 async function longCode(s) {
   for (let i = 0; i < 4; i++) {
-    const r = await get('recipes/s/' + s + '.txt', { access: 'private' }).catch(() => null);
-    if (r && r.statusCode === 200) return (await new Response(r.stream).text()).trim();
-    await new Promise((ok) => setTimeout(ok, 800));
+    const [row] = ready() ? await query('select code from yj_recipe where short = $1', [s]).catch(() => []) : [];
+    if (row) return [row.code, false];
+    if (!i) {
+      const r = await get('recipes/s/' + s + '.txt', { access: 'private' }).catch(() => null);
+      if (r && r.statusCode === 200) return [(await new Response(r.stream).text()).trim(), true];
+    }
+    if (!ready()) break;
+    if (i < 3) await new Promise((ok) => setTimeout(ok, 800));
   }
-  return '';
+  return ['', false];
+}
+// 그 레시피의 [기본 그림, X 그림]이 있는지
+async function images(code, old) {
+  const ids = [imageId(code), imageId(code, true)];
+  const rows = ready() ? await query('select id from yj_image where id = any($1)', [ids]).catch(() => []) : [];
+  const has = ids.map((id) => rows.some((x) => x.id === id));
+  if (!old || has[0]) return has;
+  return Promise.all([false, true].map((wide) => head(pathFor(code, wide)).then(() => true, () => false)));
 }
 
 const SITE = 'https://yoajung-ten.vercel.app';
@@ -24,14 +38,13 @@ const TEXT = {
 
 module.exports = async (req, res) => {
   let code = String((req.query && req.query.c) || '');
-  if (SHORT_RE.test(code)) code = await longCode(code);
+  let old = true;   // 예전 Blob 저장소에 그림이 있을 수 있는 링크인지
+  if (SHORT_RE.test(code)) [code, old] = await longCode(code);
   if (!CODE_RE.test(code)) { res.statusCode = 302; res.setHeader('Location', SITE + '/'); return res.end(); }
   let image = null, wide = null;
-  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
-    const [found, foundX] = await Promise.all([head(pathFor(code)).catch(() => null), head(pathFor(code, true)).catch(() => null)]);
-    if (found) image = SITE + '/og/' + keyFor(code);
-    if (foundX) wide = SITE + '/og/' + keyFor(code) + '-x';   // X에는 시럽이 크게 보이는 가로 그림
-  }
+  const [found, foundX] = await images(code, old);
+  if (found) image = SITE + '/og/' + keyFor(code);
+  if (foundX) wide = SITE + '/og/' + keyFor(code) + '-x';   // X에는 시럽이 크게 보이는 가로 그림
   // 원래 어디서 눌렀는지(카톡·X 등)를 잃지 않게 이전 주소를 ref로 넘긴다
   const referer = String(req.headers.referer || req.headers.referrer || '');
   const fromElsewhere = referer && !/^https?:\/\/(www\.)?yoajung-ten\.vercel\.app/i.test(referer);
