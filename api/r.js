@@ -15,8 +15,12 @@ async function longCode(s) {
 }
 
 const SITE = 'https://yoajung-ten.vercel.app';
-const TITLE = '요거트 아이스크림 만들기';
-const DESC = '나만의 아이스크림 레시피를 만들어보세요';
+// 보낸 사람의 언어로 미리보기 글을 쓴다 (코드의 l, 없으면 한국어)
+const TEXT = {
+  ko: ['요거트 아이스크림 만들기', '나만의 아이스크림 레시피를 만들어보세요', '내가 만든 아이스크림 레시피 조합은 이거야', '레시피 보기'],
+  en: ['Make Your Own Frozen Yogurt', 'Create your own frozen yogurt recipe', 'Here’s the frozen yogurt recipe I made', 'See the recipe'],
+  ja: ['ヨーグルトアイスを作ろう', '自分だけのアイスレシピを作ってみよう', '私が作ったアイスのレシピはこれ', 'レシピを見る'],
+};
 
 module.exports = async (req, res) => {
   let code = String((req.query && req.query.c) || '');
@@ -34,9 +38,9 @@ module.exports = async (req, res) => {
   const target = '/?r=' + code + (fromElsewhere ? '&ref=' + encodeURIComponent(referer.slice(0, 300)) : '');
   const og = image || SITE + '/og.png?v=2';
   // 미리보기 제목 = 결과 이름, 설명 = 고정 한 줄
-  let title = TITLE, desc = DESC;
-  try { const d = JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')); if (d.nm) { title = String(d.nm).slice(0, 8).replace(/[<>"&]/g, ''); desc = '내가 만든 아이스크림 레시피 조합은 이거야'; } } catch (e) {}
-  const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+  let lang = 'ko', title = TEXT.ko[0], desc = TEXT.ko[1];
+  try { const d = JSON.parse(Buffer.from(code.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')); if (d.l === 'en' || d.l === 'ja') { lang = d.l; title = TEXT[lang][0]; desc = TEXT[lang][1]; } if (d.nm) { title = String(d.nm).slice(0, 40).replace(/&/g, '&amp;').replace(/[<>"]/g, ''); desc = TEXT[lang][2]; } } catch (e) {}
+  const html = '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + title + '</title>' +
     '<meta name="description" content="' + desc + '">' +
@@ -49,7 +53,7 @@ module.exports = async (req, res) => {
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + (wide || og) + '">' +
     '<meta http-equiv="refresh" content="0;url=' + target + '">' +
     '<script>location.replace(' + JSON.stringify(target) + ')</script>' +
-    '</head><body><a href="' + target + '">레시피 보기</a></body></html>';
+    '</head><body><a href="' + target + '">' + TEXT[lang][3] + '</a></body></html>';
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   // 기본 그림과 X 그림이 둘 다 있을 때만 캐시한다. 하나라도 늦게 올라오면 다시 긁을 때 바로 반영되게
   res.setHeader('Cache-Control', image && wide ? 'public, s-maxage=86400' : 'no-store');
